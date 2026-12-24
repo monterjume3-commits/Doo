@@ -180,6 +180,25 @@ legend{font-weight:600;color:var(--gold);padding:0}
     <p class="err" id="err" role="alert" hidden>กรุณาใส่วันเกิดให้ครบและถูกต้อง (ปี พ.ศ. หรือ ค.ศ.)</p>
   </section>
 
+  <section class="panel">
+    <details id="sky"><summary>ท้องฟ้าและธรรมชาติ (ดูได้โดยไม่ต้องใส่วันเกิด)</summary>
+      <div class="form-row"><label for="skyWhen">วันและเวลา (เวลาไทย)</label><input id="skyWhen" type="datetime-local"></div>
+      <div class="form-row"><label for="skyPlace">จังหวัด</label><select id="skyPlace"></select></div>
+      <div id="skyMoon"></div>
+      <h2>ฤดูกาล</h2><div id="skySeason"></div>
+      <h2>ฝน แดด หมอก</h2><div id="skyWx" aria-live="polite"></div>
+      <h2>น้ำขึ้นน้ำลง</h2>
+      <div class="form-row"><label for="skySea">จุดชายทะเล</label><select id="skySea"></select></div>
+      <div id="skyTide" aria-live="polite"></div>
+      <h2>แผนที่ดวงดาว</h2>
+      <button type="button" id="skyCp">เปิดเข็มทิศ ให้แผนที่หมุนตาม</button>
+      <p class="sub" id="skyDir" aria-live="polite"></p>
+      <svg id="skyMap" viewBox="-12 0 364 340" style="width:100%;max-width:440px;display:block;margin:auto" role="img" aria-label="แผนที่ดวงดาว"></svg>
+      <p class="sub">ขอบวงกลมคือขอบฟ้า จุดกลางคือเหนือหัว หันหน้าไปทิศใด ให้ดูขอบล่างของแผนที่</p>
+      <div id="skyList"></div>
+    </details>
+  </section>
+
   <div id="result" hidden>
     <nav class="tabs" aria-label="หมวด">
       <button type="button" data-go="sum">สรุป</button>
@@ -2014,6 +2033,190 @@ $('tDraw').addEventListener('click', draw);
 renderDestiny();
 renderSpread();
 document.addEventListener('sumready', renderMatrix);
+</script>
+<script>
+'use strict';
+/* ============ ท้องฟ้าและธรรมชาติ ============ */
+/* ดาวสว่าง: ชื่อย่อ, RA (ชั่วโมง), Dec (องศา), ความสว่าง, ชื่อที่แสดง */
+const STARS = [['sir', 6.752, -16.72, -1.46, 'ซิริอุส (ดาวโจร)'], ['can', 6.399, -52.70, -0.7, 'คาโนปัส'], ['arc', 14.261, 19.18, 0, 'ดาวดวงแก้ว'], ['veg', 18.616, 38.78, 0, 'เวกา'], ['cpl', 5.278, 46.00, 0.1, 'คาเพลลา'], ['rig', 5.242, -8.20, 0.1, 'ไรเจล'], ['pro', 7.655, 5.22, 0.4, 'โปรซิออน'], ['bet', 5.919, 7.41, 0.5, 'บีเทลจุส'], ['ach', 1.629, -57.24, 0.5, ''], ['alt', 19.846, 8.87, 0.8, 'อัลแทร์'], ['ald', 4.599, 16.51, 0.9, 'อัลดิบาแรน'], ['ant', 16.490, -26.43, 1, 'ดาวปาริชาต'], ['spi', 13.420, -11.16, 1, 'สไปกา'], ['pol', 7.755, 28.03, 1.1, ''], ['fom', 22.961, -29.62, 1.2, ''], ['den', 20.690, 45.28, 1.25, 'เดเนบ'], ['reg', 10.139, 11.97, 1.4, 'เรกูลัส'], ['cas2', 7.577, 31.89, 1.6, ''], ['nor', 2.530, 89.26, 2, 'ดาวเหนือ'], ['ple', 3.791, 24.11, 1.6, 'ดาวลูกไก่'],
+  ['bel', 5.419, 6.35, 1.6, ''], ['min', 5.533, -0.30, 2.2, ''], ['aln', 5.604, -1.20, 1.7, 'ดาวเต่า (นายพราน)'], ['alk', 5.679, -1.94, 1.8, ''], ['sai', 5.796, -9.67, 2.1, ''],
+  ['dub', 11.062, 61.75, 1.8, ''], ['mer', 11.031, 56.38, 2.3, ''], ['phe', 11.897, 53.69, 2.4, ''], ['meg', 12.257, 57.03, 3.3, ''], ['ali', 12.900, 55.96, 1.8, 'ดาวจระเข้'], ['miz', 13.399, 54.93, 2.2, ''], ['eta', 13.792, 49.31, 1.9, ''],
+  ['c1', 0.153, 59.15, 2.3, ''], ['c2', 0.675, 56.54, 2.2, ''], ['c3', 0.945, 60.72, 2.4, 'ดาวค้างคาว'], ['c4', 1.430, 60.24, 2.7, ''], ['c5', 1.907, 63.67, 3.4, ''],
+  ['acr', 12.443, -63.10, 0.8, ''], ['mim', 12.795, -59.69, 1.25, ''], ['gac', 12.519, -57.11, 1.6, 'กางเขนใต้'], ['dcr', 12.252, -58.75, 2.8, ''],
+  ['dsc', 16.006, -22.62, 2.3, ''], ['sar', 17.622, -43.00, 1.9, ''], ['sha', 17.560, -37.10, 1.6, 'แมงป่อง']];
+const STAR_LINES = ['bet bel min aln alk bet', 'alk sai rig min', 'dub mer phe meg ali miz eta', 'meg dub', 'c1 c2 c3 c4 c5', 'acr gac', 'mim dcr', 'dsc ant sar sha', 'veg alt den veg'];
+/* จุดในทะเลใกล้ฝั่ง */
+const SEAS = [['ปากน้ำเจ้าพระยา', 13.45, 100.60], ['หัวหิน', 12.57, 100.02], ['สัตหีบ', 12.60, 100.90], ['ระยอง', 12.60, 101.30], ['ตราด', 12.10, 102.50], ['ชุมพร', 10.45, 99.30], ['สุราษฎร์ธานี', 9.30, 99.45], ['นครศรีธรรมราช', 8.45, 100.08], ['สงขลา', 7.25, 100.65], ['ภูเก็ต', 7.82, 98.42], ['กระบี่', 7.98, 98.85], ['ระนอง', 9.90, 98.45]];
+
+const skyObl = 23.4393;
+function eclToEq(lon, lat = 0) {
+  const x = cosD(lat) * cosD(lon), y = cosD(lat) * sinD(lon) * cosD(skyObl) - sinD(lat) * sinD(skyObl), z = cosD(lat) * sinD(lon) * sinD(skyObl) + sinD(lat) * cosD(skyObl);
+  return [rev(Math.atan2(y, x) / rad), Math.asin(z) / rad];
+}
+function altAz(ra, dec, jd, lat, lon) {
+  const H = rev(280.46061837 + 360.98564736629 * (jd - 2451545) + lon - ra);
+  const alt = Math.asin(sinD(lat) * sinD(dec) + cosD(lat) * cosD(dec) * cosD(H)) / rad;
+  const az = rev(Math.atan2(sinD(H), cosD(H) * sinD(lat) - Math.tan(dec * rad) * cosD(lat)) / rad + 180);
+  return [alt, az];
+}
+const skyJd = (ms) => ms / 86400000 + 2440587.5;
+/* ตำแหน่งดาวเคราะห์ (ดัชนี CYCLE) ณ เวลา ms แปลงเป็นระบบศูนย์สูตร */
+function skyBodies(ms) {
+  const t = new Date(ms + 7 * 3600000);
+  const day = new Date(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
+  const jd = skyJd(ms), ay = 23.857 + 0.013969 * ((jd - 2451545) / 365.25);
+  const sid = planetsSid(day, t.getUTCHours() + t.getUTCMinutes() / 60);
+  const d = jd - 2451543.5, mlat = 5.128 * sinD(115.3654 + 13.0649929509 * d + 318.0634 + 0.1643573223 * d); // ละติจูดจันทร์
+  return { lon: sid.map((x) => rev(x + ay)), eq: sid.map((x, k) => eclToEq(rev(x + ay), k === 1 ? mlat : 0)) };
+}
+/* ขึ้น ตก และสูงสุดของดวงอาทิตย์ (0) หรือดวงจันทร์ (1) ในวันนั้น ตรวจทุก 5 นาที */
+function riseSet(dayStart, k, lat, lon) {
+  const h0 = k ? 0.125 : -0.833, out = { rise: null, set: null, top: null };
+  let prev = null, max = -99;
+  for (let i = 0; i <= 288; i++) {
+    const ms = dayStart + i * 300000, [ra, dec] = skyBodies(ms).eq[k], alt = altAz(ra, dec, skyJd(ms), lat, lon)[0];
+    if (prev !== null && prev < h0 && alt >= h0) out.rise = ms;
+    if (prev !== null && prev >= h0 && alt < h0) out.set = ms;
+    if (alt > max) { max = alt; out.top = ms; }
+    prev = alt;
+  }
+  return out;
+}
+const skyClock = (ms) => (ms === null ? 'ไม่มีในวันนี้' : new Date(ms).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) + ' น.');
+const skyInput = () => {
+  const [d, t] = $('skyWhen').value.split('T');
+  const [y, m, dd] = d.split('-').map(Number), [h, mi] = t.split(':').map(Number);
+  const year = y > 2400 ? y - 543 : y;
+  return { ms: Date.UTC(year, m - 1, dd, h - 7, mi), start: Date.UTC(year, m - 1, dd, -7), date: `${year}-${String(m).padStart(2, '0')}-${String(dd).padStart(2, '0')}`, month: m, day: dd };
+};
+
+let skyHeading = null, skyCpOn = false;
+const SKY_DIR = ['เหนือ', 'ตะวันออกเฉียงเหนือ', 'ตะวันออก', 'ตะวันออกเฉียงใต้', 'ใต้', 'ตะวันตกเฉียงใต้', 'ตะวันตก', 'ตะวันตกเฉียงเหนือ'];
+const dirOf = (az) => SKY_DIR[Math.round(az / 45) % 8];
+function drawSky() {
+  if (!$('skyWhen').value) return;
+  const { ms } = skyInput(), [, lat, lon] = PLACES[$('skyPlace').value], jd = skyJd(ms), b = skyBodies(ms);
+  const face = skyHeading === null ? 180 : skyHeading;
+  const xy = (alt, az) => { const r = 150 * (90 - alt) / 90, a = (az - face + 180) * rad; return [(170 - r * Math.sin(a)).toFixed(1), (170 - r * Math.cos(a)).toFixed(1)]; };
+  const label = (p, v, size, fill) => `<text x="${p[0]}" y="${p[1]}" text-anchor="middle" font-size="${size}" fill="${fill}">${v}</text>`;
+  const pos = {};
+  STARS.forEach(([id, ra, dec]) => { pos[id] = altAz(ra * 15, dec, jd, lat, lon); });
+  const sunAlt = altAz(...b.eq[0], jd, lat, lon)[0];
+  let g = '<circle cx="170" cy="170" r="150" fill="#10101f" stroke="#d6b25e"/>';
+  STAR_LINES.forEach((line) => {
+    const ids = line.split(' ');
+    for (let i = 1; i < ids.length; i++) { const p = pos[ids[i - 1]], q = pos[ids[i]]; if (p[0] > 0 && q[0] > 0) { const a = xy(...p), c = xy(...q); g += `<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="#6f6a9a"/>`; } }
+  });
+  const list = [];
+  STARS.forEach(([id, , , mag, name]) => {
+    const [alt, az] = pos[id];
+    if (alt <= 0) return;
+    const p = xy(alt, az);
+    g += `<circle cx="${p[0]}" cy="${p[1]}" r="${Math.max(1, 3.6 - mag).toFixed(1)}" fill="#fff"/>`;
+    if (name) { g += label([p[0], +p[1] - 6], name.split(' (')[0], 9, '#c9bb9c'); list.push({ name, alt, az }); }
+  });
+  const venusEast = rev(b.lon[6] - b.lon[0]) > 180;
+  [[0, 'อาทิตย์', '#ffd34d', 8], [1, 'จันทร์', '#f2e8d2', 7], [3, 'พุธ', '#7fd68a', 3], [6, venusEast ? 'ดาวประกายพรึก (ศุกร์)' : 'ดาวประจำเมือง (ศุกร์)', '#8fd0ff', 4.5], [2, 'อังคาร', '#ff8a70', 3.5], [4, 'พฤหัสบดี', '#ffb45e', 4.5], [7, 'เสาร์', '#c9a6ff', 3.5]].forEach(([k, name, color, r]) => {
+    const [alt, az] = altAz(...b.eq[k], jd, lat, lon);
+    if (alt <= 0) return;
+    const p = xy(alt, az);
+    g += `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${color}"/>` + label([p[0], +p[1] + r + 10], name.split(' (')[0], 10, color);
+    list.unshift({ name, alt, az });
+  });
+  SKY_DIR.forEach((d, i) => { if (i % 2 === 0) { const a = (i * 45 - face + 180) * rad; g += label([(170 - 161 * Math.sin(a)).toFixed(1), (174 - 161 * Math.cos(a)).toFixed(1)], { 0: 'น.', 2: 'ออก', 4: 'ใต้', 6: 'ตก' }[i], 12, '#d6b25e'); } });
+  $('skyMap').innerHTML = g;
+  $('skyDir').textContent = skyHeading === null ? 'ยังไม่เปิดเข็มทิศ: แผนที่ตั้งเหนือไว้ด้านบน' : `คุณหันไปทิศ${dirOf(face)} (${Math.round(face) % 360}°)`;
+  $('skyList').innerHTML = (sunAlt > -6 ? '<p class="brief">ตอนนี้ฟ้ายังสว่าง มองดาวได้ยาก ลองเลือกเวลาหลังพระอาทิตย์ตก อย่ามองดวงอาทิตย์ตรง ๆ</p>' : '') +
+    '<details><summary>สิ่งที่อยู่เหนือขอบฟ้า และวิธีหา</summary><ul>' + list.map((x) => `<li><b>${x.name}</b>: ทิศ${dirOf(x.az)} เงยขึ้น ${Math.round(x.alt)}°</li>`).join('') + '</ul></details>';
+}
+
+function skyMoonSeason() {
+  const { ms, start, month, day } = skyInput(), [, lat, lon] = PLACES[$('skyPlace').value];
+  const b = skyBodies(ms), e = rev(b.lon[1] - b.lon[0]), t = Math.floor(e / 12);
+  const sun = riseSet(start, 0, lat, lon), moon = riseSet(start, 1, lat, lon);
+  $('skyMoon').innerHTML = `<h2>ข้างขึ้นข้างแรม</h2>${moonSvg(e).replace('ดวงจันทร์คืนเกิด', 'รูปดวงจันทร์')}
+    <p style="text-align:center"><b>${t < 15 ? 'ข้างขึ้น' : 'ข้างแรม'} ${t % 15 + 1} ค่ำ</b> · สว่าง ${Math.round((1 - cosD(e)) / 2 * 100)}%</p>
+    <p>พระอาทิตย์ขึ้น ${skyClock(sun.rise)} · ตก ${skyClock(sun.set)}<br>ดวงจันทร์ขึ้น ${skyClock(moon.rise)} · ตก ${skyClock(moon.set)}<br>ดวงจันทร์อยู่สูงสุด ${skyClock(moon.top)}</p>
+    <p class="sub">คำนวณโดยประมาณ ค่ำอาจต่างจากปฏิทินไทย 1–2 วัน</p>`;
+  const md = month * 100 + day;
+  const [name, note] = md >= 215 && md < 515 ? ['ฤดูร้อน', 'ดื่มน้ำบ่อย เลี่ยงแดดจัดช่วงเที่ยงถึงบ่าย'] : md >= 515 && md < 1015 ? ['ฤดูฝน', 'พกร่ม ระวังน้ำท่วมขังและยุง'] : ['ฤดูหนาว', 'เช้าอาจมีหมอก ขับรถเปิดไฟและลดความเร็ว'];
+  $('skySeason').innerHTML = `<p><b>${name}</b>: ${note}</p><p class="sub">แบ่งตามช่วงโดยประมาณของประเทศไทย ภาคใต้มีฝนต่างจากนี้</p>`;
+  const spring = Math.min(e % 180, 180 - (e % 180)) < 36;
+  $('skyTide').dataset.kind = `<p><b>${spring ? 'ช่วงน้ำเกิด' : Math.abs((e % 180) - 90) < 36 ? 'ช่วงน้ำตาย' : 'ช่วงระหว่างน้ำเกิดกับน้ำตาย'}</b> (ดูจากดวงจันทร์): น้ำเกิดระดับน้ำต่างกันมาก น้ำตายต่างกันน้อย</p>`;
+}
+
+const WX = (c) => (c === 0 ? '☀️ แดดออก' : c <= 2 ? '🌤️ แดดสลับเมฆ' : c === 3 ? '☁️ เมฆมาก' : c === 45 || c === 48 ? '🌫️ หมอก' : c >= 95 ? '⛈️ ฝนฟ้าคะนอง' : c >= 51 ? '🌧️ ฝน' : 'ไม่ทราบ');
+let wxRun = 0, tideRun = 0;
+async function getJson(url) { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); }
+const offline = 'โหลดข้อมูลไม่ได้ ตรวจอินเทอร์เน็ต หรือเลือกวันที่ใกล้วันนี้ (พยากรณ์ล่วงหน้าได้จำกัด)';
+async function skyWeather() {
+  const run = ++wxRun, { date } = skyInput(), [, lat, lon] = PLACES[$('skyPlace').value], hour = Number($('skyWhen').value.slice(11, 13));
+  $('skyWx').textContent = 'กำลังโหลด…';
+  try {
+    const j = await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=weather_code,temperature_2m,precipitation_probability,visibility&timezone=Asia%2FBangkok&start_date=${date}&end_date=${date}`);
+    if (run !== wxRun) return;
+    const h = j.hourly, v = (k, i) => (h[k][i] === null ? '–' : Math.round(h[k][i]));
+    const row = (i) => `<li>${String(i).padStart(2, '0')}:00 น. ${WX(h.weather_code[i])} · ${v('temperature_2m', i)}°C · โอกาสฝน ${v('precipitation_probability', i)}%${h.visibility[i] !== null && h.visibility[i] < 1000 ? ' · ทัศนวิสัยต่ำกว่า 1 กม.' : ''}</li>`;
+    if (h.weather_code[hour] === null) throw new Error('empty');
+    $('skyWx').innerHTML = `<ul>${row(hour)}</ul><details><summary>ทุก 3 ชั่วโมง</summary><ul>${[0, 3, 6, 9, 12, 15, 18, 21].map(row).join('')}</ul></details><p class="sub">พยากรณ์จาก <a href="https://open-meteo.com/" style="color:var(--gold)">Open-Meteo</a> เตือนภัยให้ยึดกรมอุตุนิยมวิทยา</p>`;
+  } catch (e) { if (run === wxRun) $('skyWx').textContent = offline; }
+}
+async function skyTides() {
+  const run = ++tideRun, { date } = skyInput(), [, lat, lon] = SEAS[$('skySea').value], kind = $('skyTide').dataset.kind;
+  $('skyTide').innerHTML = kind + '<p>กำลังโหลด…</p>';
+  try {
+    const j = await getJson(`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=sea_level_height_msl&timezone=Asia%2FBangkok&cell_selection=sea&start_date=${date}&end_date=${date}`);
+    if (run !== tideRun) return;
+    const y = j.hourly.sea_level_height_msl;
+    if (y.some((x) => x === null)) throw new Error('empty');
+    const turns = [];
+    for (let i = 1; i < y.length - 1; i++) {
+      if (y[i] > y[i - 1] && y[i] >= y[i + 1]) turns.push(`น้ำขึ้นสูงสุด ราว ${i}:00 น. (${y[i].toFixed(2)} ม.)`);
+      if (y[i] < y[i - 1] && y[i] <= y[i + 1]) turns.push(`น้ำลงต่ำสุด ราว ${i}:00 น. (${y[i].toFixed(2)} ม.)`);
+    }
+    const lo = Math.min(...y), span = Math.max(...y) - lo || 1;
+    const line = y.map((v, i) => `${(i * 300 / 23).toFixed(1)},${(70 - (v - lo) / span * 60).toFixed(1)}`).join(' ');
+    $('skyTide').innerHTML = kind + `<svg viewBox="0 0 300 80" style="width:100%" role="img" aria-label="กราฟระดับน้ำ 24 ชั่วโมง"><polyline points="${line}" fill="none" stroke="#8fd0ff" stroke-width="2"/></svg><ul>${turns.map((x) => `<li>${x}</li>`).join('')}</ul><p class="sub">ค่าจากแบบจำลองของ Open-Meteo เทียบระดับทะเลปานกลาง ใกล้ฝั่งคลาดเคลื่อนได้ <b>ห้ามใช้เดินเรือ</b> ให้ตรวจกับตารางน้ำของกรมอุทกศาสตร์ กองทัพเรือ</p>`;
+  } catch (e) { if (run === tideRun) $('skyTide').innerHTML = kind + `<p>${offline}</p>`; }
+}
+function skyAll() {
+  if (!$('sky').open || !$('skyWhen').value) return;
+  skyMoonSeason(); drawSky(); skyWeather(); skyTides();
+}
+$('skyPlace').innerHTML = $('birthPlace').innerHTML;
+$('skySea').innerHTML = SEAS.map((x, i) => `<option value="${i}">${x[0]}</option>`).join('');
+$('sky').addEventListener('toggle', () => {
+  if ($('sky').open && !$('skyWhen').value) {
+    $('skyWhen').value = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 16);
+    $('skyPlace').value = $('birthPlace').value;
+  }
+  skyAll();
+});
+['skyWhen', 'skyPlace'].forEach((id) => $(id).addEventListener('change', skyAll));
+$('skySea').addEventListener('change', skyTides);
+function skyTurn(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+  else if (e.absolute && e.alpha !== null) h = 360 - e.alpha;
+  if (h === null) return;
+  h = (h + ((screen.orientation && screen.orientation.angle) || 0) + 360) % 360;
+  if (skyHeading !== null && Math.abs(rev(h - skyHeading + 180) - 180) < 2) return;
+  skyHeading = h;
+  drawSky();
+}
+$('skyCp').addEventListener('click', async () => {
+  const fail = () => { $('skyDir').textContent = 'อ่านเข็มทิศไม่ได้ ลองเปิดผ่านลิงก์ https ด้วย Chrome หรือ Safari และอนุญาตเซนเซอร์'; };
+  try {
+    const D = window.DeviceOrientationEvent;
+    if (!D || (D.requestPermission && (await D.requestPermission()) !== 'granted')) return fail();
+    if (!skyCpOn) {
+      skyCpOn = true;
+      window.addEventListener('deviceorientationabsolute', skyTurn);
+      window.addEventListener('deviceorientation', skyTurn);
+    }
+    setTimeout(() => { if (skyHeading === null) fail(); }, 2500);
+  } catch (e) { fail(); }
+});
 </script>
 </body>
 </html>
