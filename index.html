@@ -191,11 +191,14 @@ legend{font-weight:600;color:var(--gold);padding:0}
       <div class="form-row"><label for="skySea">จุดชายทะเล</label><select id="skySea"></select></div>
       <div id="skyTide" aria-live="polite"></div>
       <h2>แผนที่ดวงดาว</h2>
-      <button type="button" id="skyCp">เปิดเข็มทิศ ให้แผนที่หมุนตาม</button>
+      <button type="button" id="skyShow" aria-expanded="false" aria-controls="skyBox">แสดงแผนที่ดาว</button>
+      <div id="skyBox" hidden>
+      <p><button type="button" id="skyCp" aria-pressed="false">เปิดเข็มทิศ</button></p>
       <p class="sub" id="skyDir" aria-live="polite"></p>
       <svg id="skyMap" viewBox="-12 0 364 340" style="width:100%;max-width:440px;display:block;margin:auto" role="img" aria-label="แผนที่ดวงดาว"></svg>
       <p class="sub">ขอบวงกลมคือขอบฟ้า จุดกลางคือเหนือหัว หันหน้าไปทิศใด ให้ดูขอบล่างของแผนที่</p>
       <div id="skyList"></div>
+      </div>
     </details>
   </section>
 
@@ -344,11 +347,13 @@ legend{font-weight:600;color:var(--gold);padding:0}
       <h2 id="fs-h">ฮวงจุ้ยส่วนตัว</h2>
       <div class="form-row"><label for="door">ประตูหน้าบ้านหันออกทิศไหน (ยืนในบ้านแล้วหันออก ใช้เข็มทิศมือถือ)</label><select id="door"></select></div>
       <h2>เข็มทิศ</h2>
-      <button type="button" id="cpStart">เปิดเข็มทิศ</button>
+      <button type="button" id="cpStart" aria-expanded="false" aria-controls="cpBox">เปิดเข็มทิศ</button>
+      <div id="cpBox" hidden>
       <svg id="cpSvg" viewBox="0 0 200 210" style="width:100%;max-width:280px;display:block;margin:.6rem auto" role="img" aria-label="หน้าปัดเข็มทิศ"></svg>
       <p class="slot-name" id="cpOut" style="text-align:center;font-size:1.4rem">–</p>
       <p class="sub" id="cpMsg" aria-live="polite">ถือมือถือแนวราบ ให้หัวเครื่องชี้ไปทางที่อยากวัด อยู่ห่างโลหะและเครื่องใช้ไฟฟ้า</p>
       <button type="button" id="cpDoor" disabled>ใช้ทิศนี้เป็นทิศประตูบ้าน</button>
+      </div>
       <div id="fs"></div>
     </section>
     <section class="panel" data-tab="pair" aria-labelledby="pair-h">
@@ -608,9 +613,7 @@ function baziSumHtml(birth, hhmm) {
   return `<div style="border:2px solid var(--gold);border-radius:12px;padding:0 1rem;margin:1rem 0">
     <h2>สรุปดวงของคุณ</h2>
     <p><b>ตัวคุณเปรียบเหมือน${BZ_LIKE[m]}</b></p>
-    <p><b>จุดเด่น:</b> ${g.self}<br><b>งาน:</b> ${g.work}<br><b>เงิน:</b> ${g.money}<br><b>ความรัก:</b> ${g.love}</p>
-    <p><b>ภาพรวม:</b> แรงในตัว${close ? 'อยู่กลาง ๆ ค่อนไปทาง' : 'ค่อน'}${a.strong ? 'มาก ควรใช้แรงออกไปให้เกิดผลงาน' : 'น้อย ควรเติมความรู้ พักผ่อน และหาคนช่วย'}</p>
-    <p><b>ควรเสริม:</b></p><ul>${a.good.map((e) => `<li><b>ธาตุ${name(e)}</b> สี${BZ_BOOST[e][0]}<br>${BZ_BOOST[e][2]}</li>`).join('')}</ul>
+    <p><b>จุดเด่น:</b> ${g.self}</p>
     <p><b>แก้ได้ไหม:</b> วันเกิดเปลี่ยนไม่ได้ แต่นิสัยและการใช้ชีวิตปรับได้ เริ่มจากกิจกรรมข้างบนสักข้อ สีเป็นความเชื่อเสริมกำลังใจ ไม่ต้องซื้อของแพง</p></div>`;
 }
 
@@ -1359,6 +1362,7 @@ try {
 } catch (e) {}
 $('career').addEventListener('change', () => {
   renderCareer();
+  if (typeof renderAnalysis === 'function') renderAnalysis();
   try { localStorage.setItem('career', JSON.stringify({ now: $('cNow').value, like: picked('like'), help: picked('help'), no: picked('no') })); } catch (e) {}
 });
 renderCareer();
@@ -1514,17 +1518,26 @@ function onTurn(e) {
   drawCompass();
 }
 const cpFail = () => { $('cpMsg').textContent = 'อ่านเข็มทิศไม่ได้ ลองเปิดไฟล์ด้วย Chrome หรือ Safari ผ่านลิงก์ https และอนุญาตเซนเซอร์ หรือใช้แอปเข็มทิศในมือถือแล้วเลือกทิศประตูเอง'; };
+function cpToggle(on) {
+  cpOn = on;
+  const f = on ? 'addEventListener' : 'removeEventListener';
+  window[f]('deviceorientationabsolute', onTurn);
+  window[f]('deviceorientation', onTurn);
+  $('cpBox').hidden = !on;
+  $('cpStart').textContent = on ? 'ปิดเข็มทิศ' : 'เปิดเข็มทิศ';
+  $('cpStart').setAttribute('aria-expanded', String(on));
+  if (!on) { heading = null; $('cpDoor').disabled = true; $('cpOut').textContent = '–'; drawCompass(); }
+}
 $('cpStart').addEventListener('click', async () => {
+  if (cpOn) return cpToggle(false);
   try {
+    $('cpBox').hidden = false;
     const D = window.DeviceOrientationEvent;
-    if (!D || (D.requestPermission && (await D.requestPermission()) !== 'granted')) return cpFail();
-    if (!cpOn) {
-      cpOn = true;
-      window.addEventListener('deviceorientationabsolute', onTurn);
-      window.addEventListener('deviceorientation', onTurn);
-    }
-    setTimeout(() => { if (heading === null) cpFail(); }, 2500);
-  } catch (e) { cpFail(); }
+    const denied = !D || (D.requestPermission && (await D.requestPermission()) !== 'granted');
+    cpToggle(true);
+    if (denied) return cpFail();
+    setTimeout(() => { if (cpOn && heading === null) cpFail(); }, 2500);
+  } catch (e) { cpToggle(true); cpFail(); }
 });
 $('cpDoor').addEventListener('click', () => {
   $('door').value = String(Math.round(heading / 45) % 8);
@@ -1709,19 +1722,9 @@ function renderAnalysis() {
   const box = $('sumAn'), w = window.sumW, m = window.sumM;
   if (!box || !w || !m) return;
   renderBest(w, m);
-  const sg = (x) => W_SIGN[Math.floor(x / 30)];
-  const [, good, bad, tip] = [0, 1, 2, 3].map((i) => MJ[m.E][i]);
-  const pair = (a) => `${W_PL[a.i][2]}กับ${W_PL[a.j][2]}`;
-  const item = (title, text, todo) => `<div class="brief"><p><b>${title}</b></p><p>${text}</p><p><b>ควรทำ:</b> ${todo}</p></div>`;
   const keys = [...new Set([m.E, m.self, m.gift, m.work])];
   const list = (title, i) => `<div class="brief"><p><b>${title}</b></p><ul>${keys.map((n) => `<li>${MJ[n][i]}</li>`).join('')}</ul></div>`;
   box.innerHTML = '<h2>จุดเด่น จุดด้อย และวิธีเสริม</h2>' + list('จุดเด่น', 1) + list('จุดด้อยที่ควรระวัง', 2) + list('วิธีเสริม', 3) +
-    '<h2>บทวิเคราะห์ตัวคุณ</h2>' +
-    item('ตัวตน', `พื้นนิสัยคือ${sg(w.sun)}${w.asc === null ? '' : ` แต่คนอื่นมักเห็นว่า${sg(w.asc)}`} พลังกลางใจคือ${good}`, tip) +
-    item('ความรักและอารมณ์', `ใจต้องการแบบนี้: ${sg(w.moon)} ในความสัมพันธ์ จุดแข็งคือ${MJ[m.love][1]} แต่ระวัง${MJ[m.love][2]}`, MJ[m.love][3]) +
-    item('งานและเงิน', `${w.mc === null ? '' : `เป้าหมายการงานเป็นแนว${sg(w.mc)} `}จุดแข็งที่ใช้หาเงินได้คือ${MJ[m.money][1]} และ${MJ[m.work][1]}`, MJ[m.money][3]) +
-    item('จุดที่ต้องระวัง', `${w.hard ? `${pair(w.hard)}มักดึงกัน ` : ''}ระวังเรื่อง${bad}`, w.hard ? `ก่อนตัดสินใจเรื่องใหญ่ ให้ถามทั้ง${W_PL[w.hard.i][2]}และ${W_PL[w.hard.j][2]}ของตัวเอง` : tip) +
-    item('ช่วงนี้', `อยู่ในช่วงพลัง${MJ[m.now][0]} เด่นเรื่อง${MJ[m.now][1]}${w.soft ? ` และมีแรงหนุนจาก${pair(w.soft)}` : ''}`, MJ[m.now][3]) +
     '<p class="sub">วิเคราะห์จากดวงตะวันตกและเมทริกซ์ 22 พลัง ด้วยกฎที่ตั้งไว้ในแอป</p>';
 }
 
@@ -1747,12 +1750,82 @@ function renderBest(w, m) {
   const [a, b] = rank, g = BZ_GOD[god];
   const block = (title, lines) => `<div class="brief"><p><b>${title}</b></p>${lines.map(([k, v]) => `<p><b>${k}:</b> ${v}</p>`).join('')}</div>`;
   box.innerHTML = `<h2>ผลรวมที่เด่นที่สุดของคุณ</h2>
-    <div class="brief"><p class="slot-name">${a.p.name}</p><p>${agree(a)}</p><p>อาชีพตัวอย่าง: ${a.p.jobs}</p><p><b>ลองก่อน:</b> ${a.p.try}</p><p class="sub">รองลงมา: ${b.p.name} · ${agree(b)}</p></div>` +
+    <div class="brief"><p class="slot-name">${a.p.name}</p><p>${agree(a)}</p>${whyHtml(w, m, PATHS.indexOf(a.p))}<p>อาชีพตัวอย่าง: ${a.p.jobs}</p><p><b>ลองก่อน:</b> ${a.p.try}</p><p class="sub">รองลงมา: ${b.p.name} · ${agree(b)}</p></div>` +
     block('งาน', [['ดวงเกิด', g.work], ['เมทริกซ์', `จุดแข็งที่ใช้คือ ${MJ[m.work][1]}`]].concat(w.mc === null ? [] : [['ตะวันตก', `เป้าหมายการงานแนว${W_SIGN[Math.floor(w.mc / 30)]}`]])) +
     block('เงิน', [['ดวงเกิด', g.money], ['เมทริกซ์', `จุดแข็งที่ใช้คือ ${MJ[m.money][1]}`]]) +
     block('ความรัก', [['ดวงเกิด', g.love], ['เมทริกซ์', `จุดแข็งคือ ${MJ[m.love][1]} แต่ระวัง${MJ[m.love][2]}`], ['ตะวันตก', `ใจต้องการแบบนี้: ${W_SIGN[Math.floor(w.moon / 30)]}`]]) +
-    block('ข้อควรระวัง', [['เรื่องหลัก', MJ[m.E][2]]].concat(w.hard ? [['ตะวันตก', `${W_PL[w.hard.i][2]}กับ${W_PL[w.hard.j][2]}มักดึงกัน`]] : [])) +
     (lagna ? '' : '<p class="sub">ใส่เวลาเกิดเพื่อให้ลัคนาร่วมคำนวณด้วย</p>');
+  box.querySelector('.brief').insertAdjacentHTML('afterend', chainHtml(w, m, PATHS.indexOf(a.p)));
+}
+function whyHtml(w, m, best) {
+  const birth = parseDate($('birth').value), an = baziAnalyze(bazi(birth, $('birthTime').value));
+  const sg = (x) => Math.floor(x / 30);
+  const factors = [[`เกิดวัน${CYCLE[birthIdx].name}`, BY_DAY[birthIdx]], [`ปาจื้อเด่นพลัง${BZ_GOD[an.top].name}`, GOD_PATH[an.top]]]
+    .concat(lagna ? [[`ลัคนา${lagna.name}`, SIGN_PATH[lagna.i]]] : [])
+    .concat([['ตัวตน', m.E], ['บุคลิก', m.self], ['พรสวรรค์', m.gift], ['การงาน', m.work]].map(([k, n]) => [`เมทริกซ์${k} ${MJ[n][0]}`, MX_PATH[n]]))
+    .concat([['อาทิตย์', w.sun], ['จันทร์', w.moon], ['ลัคนาตะวันตก', w.asc], ['กลางฟ้า', w.mc]].filter((x) => x[1] !== null).map(([k, x]) => [`${k}ราศี${ZOD[sg(x)]}`, SIGN_PATH[sg(x)]]));
+  const yes = factors.filter((f) => f[1].includes(best)).map((f) => f[0]);
+  const like = picked('like').concat(picked('help'));
+  return `<p><b>เหตุ:</b> ${yes.length} จาก ${factors.length} ปัจจัยชี้ทางนี้ ได้แก่ ${yes.join(', ') || 'ไม่มี'}</p>` +
+    (yes.length * 2 >= factors.length ? '' : '<p>ยังไม่ถึงครึ่ง ควรลองก่อนตัดสิน</p>') +
+    (like.length ? `<p>${like.includes(best) ? 'ตรงกับที่คุณตอบว่าชอบหรือถนัด' : 'คำตอบเรื่องความชอบของคุณชี้ไปทางอื่น ให้ยึดคำตอบของคุณเป็นหลัก'}</p>` : '');
+}
+/* เชื่อมเหตุและผล: ทุกข้อบอกว่าข้อสรุปมาจากข้อมูลใด (เหตุผลตามกฎของตำรา) */
+function chainHtml(w, m, best) {
+  const birth = parseDate($('birth').value), tm = $('birthTime').value;
+  const bz = bazi(birth, tm), an = baziAnalyze(bz), el = (i) => CN_ELEMENTS[i][0];
+  const step = (title, cause, effect, todo) => `<div class="brief"><p><b>${title}</b></p><p><b>เหตุ:</b> ${cause}</p><p><b>ผล:</b> ${effect}</p><p><b>จึงควร:</b> ${todo}</p></div>`;
+
+  /* ช่วงชีวิตตอนนี้: นับสัญญาณหนุนและเตือน */
+  const signs = [], now = Date.now(), list = periods(birth);
+  const cur = list.find((p) => now < p.end) || list[list.length - 1], sub = subPeriod(cur, now);
+  const mark = (v, text) => signs.push({ v, text });
+  const th = (k) => ({ 5: 1, 4: 1, 3: 0, 1: -1 })[slotOf(k).score];
+  mark(th(cur.k), `ดาว${pname(cur.k)}เสวยอายุ ตำแหน่ง${slotOf(cur.k).name}`);
+  mark(th(sub.k), `ดาว${pname(sub.k)}แทรก ตำแหน่ง${slotOf(sub.k).name}`);
+  const yb = (bazi(new Date(), '').year - 4) % 12;
+  const hit = bz.pillars.filter((p) => Math.abs(p[2] - yb) === 6).map((p) => p[0]);
+  mark(hit.length ? -1 : 0, hit.length ? `ปีนี้ชงเสา${hit.join(', ')}` : 'ปีนี้ไม่ชงกับดวงคุณ');
+  if ($('gender').value) {
+    const age = (now - birth) / 31556952000;
+    const t = baziLuck(birth, tm, bz, $('gender').value === 'm').list.find((p) => age >= p.age && age < p.age + 10);
+    if (t) {
+      const n = [Math.floor(t.stem / 2), BZ_BRANCH_EL[t.branch]].filter((e) => an.good.includes(e)).length;
+      mark(n === 2 ? 1 : n ? 0 : -1, `ช่วง 10 ปีนี้${n === 2 ? 'ได้ธาตุที่ควรเสริมครบ' : n ? 'ได้ธาตุที่ควรเสริมบางส่วน' : 'ไม่ได้ธาตุที่ควรเสริม'}`);
+    }
+  }
+  const net = signs.reduce((x, y) => x + y.v, 0);
+  const phase = net >= 2 ? ['จังหวะหนุน', 'เริ่มหรือขยายสิ่งที่เตรียมไว้'] : net < 0 ? ['ควรประคองตัว', 'รักษาของเดิม สะสมเงินสำรอง และเลี่ยงความเสี่ยงใหญ่'] : ['ค่อยเป็นค่อยไป', 'ลองทีละเล็ก วัดผลแล้วค่อยลงเพิ่ม'];
+  const why = signs.map((x) => `${x.v > 0 ? '➕' : x.v < 0 ? '➖' : '▫️'} ${x.text}`).join('<br>');
+
+  const today = thaiDay(new Date(), toTime(new Date()));
+  const pos = ringPos(cycleIndex(today.day, today.night), birthIdx);
+
+  /* บ้านเมือง: จังหวัดเกิดถ้ามีวันก่อตั้ง ไม่เช่นนั้นใช้ดวงเมืองไทย */
+  const prov = $('birthPlace').selectedOptions[0].textContent.replace(/ฯ$/, '').trim();
+  const pd = provMine[prov] || (PROV_DATE[prov] && PROV_DATE[prov][0]);
+  const date = pd || '1782-04-21', stamp = new Date(date + 'T00:00:00Z');
+  const city = { y: stamp.getUTCFullYear(), star: cityStar(stamp), P: wPlanets(stamp.getTime() / 86400000 + 2440587.5 + (date === '1782-04-21' ? -0.0046 : 5 / 24)) };
+  const cs = ctyScore(w, birth.getFullYear(), city);
+  const cityName = pd ? prov : 'ประเทศไทย';
+
+  const boost = an.good.map((e) => `ธาตุ${el(e)} (${BZ_BOOST[e][2]})`).join(', ');
+  const kua = $('gender').value ? kuaOf(bz.year, $('gender').value === 'm') : null;
+
+  return `<h2>เชื่อมโยงเหตุและผล</h2>` +
+    step('1. แรงในตัว', `ดิถีธาตุ${el(bz.master)} แรงหนุน ${Math.round(an.ratio * 100)}%`,
+      an.strong ? 'มีแรงพอ ถ้าไม่ได้ใช้ออกไปอาจอึดอัดหรือดื้อ' : 'แรงน้อย รับหลายเรื่องพร้อมกันจะเหนื่อยง่าย',
+      `เสริม ${boost}`) +
+    step('2. จุดสะดุด', `พลังกลางใจคือ${MJ[m.E][0]} ซึ่งเก่งเรื่อง${MJ[m.E][1]}`,
+      `ด้านกลับของจุดแข็งคือ${MJ[m.E][2]}${w.hard ? ` และ${W_PL[w.hard.i][2]}กับ${W_PL[w.hard.j][2]}มักดึงกัน` : ''}`, MJ[m.E][3]) +
+    step('3. ช่วงนี้ของชีวิต', `<br>${why}`, phase[0], phase[1]) +
+    step('4. ที่อยู่และสิ่งรอบตัว', `ดวง${cityName}: ${starText(city.star)}`,
+      `แรงหนุนรวม${cs.total > 0.5 ? 'เป็นบวก' : cs.total < -0.5 ? 'เป็นลบ' : 'กลาง ๆ'}${kua ? ` · ทิศเจริญของคุณคือ${DIRS[KUA[kua][0]]}` : ''}`,
+      (kua ? `หันโต๊ะทำงานไปทิศ${DIRS[KUA[kua][0]]}` : 'เลือกเพศกำเนิดเพื่อดูทิศส่วนตัว') + (cs.total < -0.5 ? ' และหาคนในพื้นที่ช่วยเมื่อทำเรื่องใหญ่' : '')) +
+    `<div class="brief" style="border:2px solid var(--gold);padding:.6rem .9rem"><p class="slot-name">สรุป</p>
+      <p>เพราะหลายตำราชี้ไปที่${PATHS[best].name} และแรงในตัว${an.strong ? 'มีพอ' : 'ยังน้อย'} ตอนนี้จึงเป็นช่วง<b>${phase[0]}</b></p>
+      <p>วันนี้${THAKSA[pos].title}: ${BRIEF[pos][0]} เลี่ยง${BRIEF[pos][1]}</p></div>
+    <p class="sub">“เหตุและผล” ในที่นี้คือเหตุผลตามกฎของแต่ละตำรา ไม่ใช่ความสัมพันธ์ที่พิสูจน์ทางวิทยาศาสตร์ เรื่องเงิน สุขภาพ และกฎหมาย ให้ตัดสินจากข้อเท็จจริง</p>`;
 }
 
 /* ============ ดวงเมือง ============ */
@@ -2204,18 +2277,32 @@ function skyTurn(e) {
   skyHeading = h;
   drawSky();
 }
+function skyCompass(on) {
+  skyCpOn = on;
+  const f = on ? 'addEventListener' : 'removeEventListener';
+  window[f]('deviceorientationabsolute', skyTurn);
+  window[f]('deviceorientation', skyTurn);
+  if (!on) skyHeading = null;
+  $('skyCp').textContent = on ? 'ปิดเข็มทิศ' : 'เปิดเข็มทิศ';
+  $('skyCp').setAttribute('aria-pressed', String(on));
+  drawSky();
+}
 $('skyCp').addEventListener('click', async () => {
-  const fail = () => { $('skyDir').textContent = 'อ่านเข็มทิศไม่ได้ ลองเปิดผ่านลิงก์ https ด้วย Chrome หรือ Safari และอนุญาตเซนเซอร์'; };
+  if (skyCpOn) return skyCompass(false);
+  const fail = () => { skyCompass(false); $('skyDir').textContent = 'อ่านเข็มทิศไม่ได้ ลองเปิดผ่านลิงก์ https ด้วย Chrome หรือ Safari และอนุญาตเซนเซอร์'; };
   try {
     const D = window.DeviceOrientationEvent;
     if (!D || (D.requestPermission && (await D.requestPermission()) !== 'granted')) return fail();
-    if (!skyCpOn) {
-      skyCpOn = true;
-      window.addEventListener('deviceorientationabsolute', skyTurn);
-      window.addEventListener('deviceorientation', skyTurn);
-    }
-    setTimeout(() => { if (skyHeading === null) fail(); }, 2500);
+    skyCompass(true);
+    setTimeout(() => { if (skyCpOn && skyHeading === null) fail(); }, 2500);
   } catch (e) { fail(); }
+});
+$('skyShow').addEventListener('click', () => {
+  const show = $('skyBox').hidden;
+  $('skyBox').hidden = !show;
+  $('skyShow').textContent = show ? 'ซ่อนแผนที่ดาว' : 'แสดงแผนที่ดาว';
+  $('skyShow').setAttribute('aria-expanded', String(show));
+  if (!show && skyCpOn) skyCompass(false);
 });
 </script>
 </body>
