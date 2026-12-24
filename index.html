@@ -138,7 +138,8 @@ legend{font-weight:600;color:var(--gold);padding:0}
 .subtabs{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid var(--lacquer-2);padding-top:6px}
 .tabs .subtabs button{flex:1 0 22%;padding:.4rem .1rem;font-size:.85rem;border-color:transparent}
 .tabs .subtabs button[aria-pressed=true]{background:var(--lacquer-2);color:var(--gold);box-shadow:inset 0 -3px var(--cinnabar)}
-.tabs .subtabs{flex-wrap:nowrap}
+.tabs .subtabs{flex-wrap:nowrap;gap:2px}
+.tabs .subtabs button{padding:.4rem 0;font-size:clamp(.68rem,3.5vw,.85rem)}
 .tabs .subtabs button{flex:1 1 auto;min-width:0;white-space:nowrap}
 </style>
 </head>
@@ -193,9 +194,11 @@ legend{font-weight:600;color:var(--gold);padding:0}
         <button type="button" data-go="today">วันนี้</button>
         <button type="button" data-go="plan">ฤกษ์และอาชีพ</button>
         <button type="button" data-go="rich">เก่ง-รวย</button>
+        <button type="button" data-go="city">ดวงเมือง</button>
       </div>
     </nav>
     <div class="panel" data-tab="sum" id="allSum"></div>
+    <div class="panel" data-tab="city"><div id="sumCty"></div><div id="sumProv"></div></div>
     <div class="panel" data-tab="natal" id="chart"></div>
     <div class="panel" data-tab="natal" id="nSum"></div>
     <section class="panel" data-tab="natal" aria-labelledby="extra-h">
@@ -997,12 +1000,12 @@ function calculate() {
     (lagna ? `<p><b>ลัคนาราศี${lagna.name}</b> (ภาพที่คนอื่นเห็น)</p><p>${SIGNS.find((s) => s.name === lagna.name).text}</p>` : '<p class="sub">ใส่เวลาเกิดเพื่อดูลัคนา</p>');
   $('nSum').innerHTML += baziChartHtml(birth, tm) + baziMoreHtml(birth, tm) + '<details><summary>ดูรายละเอียดแบบตำรา</summary>' + baziExtraHtml(bazi(birth, tm)) + '</details>';
   const yr = bazi(new Date(), '').year, bz = bazi(birth, tm);
-  $('allSum').innerHTML = '<button type="button" id="toChart">ดูข้างขึ้นข้างแรมและผังดวงเกิด</button>' + baziSumHtml(birth, tm) + `<h2>ตำราอื่นว่าอย่างไร</h2>
+  $('allSum').innerHTML = '<button type="button" id="toChart">ดูข้างขึ้นข้างแรมและผังดวงเกิด</button>' + '<div id="sumBest" style="margin-top:1rem"></div><details><summary>รายละเอียดแต่ละตำรา</summary>' + baziSumHtml(birth, tm) + `<h2>ตำราอื่นว่าอย่างไร</h2>
     <p><b>เกิดวัน${me.name}:</b> ${me.trait}<br>สีมงคล${me.color}</p>
     <p><b>ราศี${sign.name}:</b> ${sign.text}</p>` +
     chineseHtml(birth) + [yr, yr + 1].map((y) => `<p><b>ปี ${y + 543}:</b> ${baziRate((y - 4) % 10, (y - 4) % 12, baziAnalyze(bz), bz)}</p>`).join('') + tenYearNow(birth, tm, bz) + `
-    <div id="sumAn"></div><div id="sumCty"></div><div id="sumProv"></div>
-    <p class="sub">แต่ละตำราคิดคนละวิธี จึงอาจบอกไม่ตรงกัน ใช้เป็นแนวคิด ไม่ใช่คำตัดสิน</p>`;
+    <div id="sumAn"></div>
+    <p class="sub">แต่ละตำราคิดคนละวิธี จึงอาจบอกไม่ตรงกัน ใช้เป็นแนวคิด ไม่ใช่คำตัดสิน</p></details>`;
   $('chart').innerHTML = birthChartHtml(birth, tm, lagna);
   document.dispatchEvent(new Event('sumready'));
   const today = thaiDay(new Date(), toTime(new Date())).day;
@@ -1686,6 +1689,7 @@ const SIGNS_W = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', 
 function renderAnalysis() {
   const box = $('sumAn'), w = window.sumW, m = window.sumM;
   if (!box || !w || !m) return;
+  renderBest(w, m);
   const sg = (x) => W_SIGN[Math.floor(x / 30)];
   const [, good, bad, tip] = [0, 1, 2, 3].map((i) => MJ[m.E][i]);
   const pair = (a) => `${W_PL[a.i][2]}กับ${W_PL[a.j][2]}`;
@@ -1702,6 +1706,36 @@ function renderAnalysis() {
     '<p class="sub">วิเคราะห์จากดวงตะวันตกและเมทริกซ์ 22 พลัง ด้วยกฎที่ตั้งไว้ในแอป</p>';
 }
 
+/* ============ ผลรวมหน้าสรุป: ดวงเกิด + เมทริกซ์ + ตะวันตก (น้ำหนักระบบละเท่ากัน) ============ */
+/* แต่ละค่าชี้ไปที่แนวใน PATHS 2 แนว (แก้การจับคู่ได้ที่นี่) */
+const GOD_PATH = [[5, 1], [3, 0], [1, 4], [1, 4], [4, 2]];
+const SIGN_PATH = [[1, 5], [5, 3], [0, 4], [2, 3], [1, 3], [4, 5], [0, 2], [4, 2], [2, 0], [1, 4], [4, 3], [3, 2]];
+const MX_PATH = [null, [0, 5], [4, 2], [2, 3], [1, 4], [2, 0], [0, 3], [1, 5], [4, 1], [4, 2], [1, 0], [5, 1], [2, 3], [5, 3], [3, 2], [1, 0], [5, 1], [3, 0], [3, 2], [1, 3], [2, 4], [0, 1], [3, 0]];
+function renderBest(w, m) {
+  const box = $('sumBest');
+  if (!box) return;
+  const bz = bazi(parseDate($('birth').value), $('birthTime').value), god = baziAnalyze(bz).top;
+  const sources = [
+    ['ดวงเกิด', [BY_DAY[birthIdx], GOD_PATH[god]].concat(lagna ? [SIGN_PATH[lagna.i]] : [])],
+    ['เมทริกซ์', [m.E, m.self, m.gift, m.work].map((n) => MX_PATH[n])],
+    ['ตะวันตก', [w.sun, w.moon, w.asc, w.mc].filter((x) => x !== null).map((x) => SIGN_PATH[Math.floor(x / 30)])]
+  ];
+  const rank = PATHS.map((p, i) => {
+    const share = sources.map(([name, list]) => [name, list.filter((x) => x.includes(i)).length / list.length]);
+    return { p, who: share.filter((x) => x[1] >= 0.5).map((x) => x[0]), s: share.reduce((a, x) => a + x[1], 0) };
+  }).sort((a, b) => b.who.length - a.who.length || b.s - a.s);
+  const agree = (r) => (r.who.length ? `ชี้ชัดใน ${r.who.length}/3 ระบบ (${r.who.join(', ')})` : 'เป็นสัญญาณอ่อน ไม่มีระบบใดชี้ชัด');
+  const [a, b] = rank, g = BZ_GOD[god];
+  const block = (title, lines) => `<div class="brief"><p><b>${title}</b></p>${lines.map(([k, v]) => `<p><b>${k}:</b> ${v}</p>`).join('')}</div>`;
+  box.innerHTML = `<h2>ผลรวมที่เด่นที่สุดของคุณ</h2>
+    <div class="brief"><p class="slot-name">${a.p.name}</p><p>${agree(a)}</p><p>อาชีพตัวอย่าง: ${a.p.jobs}</p><p><b>ลองก่อน:</b> ${a.p.try}</p><p class="sub">รองลงมา: ${b.p.name} · ${agree(b)}</p></div>` +
+    block('งาน', [['ดวงเกิด', g.work], ['เมทริกซ์', `จุดแข็งที่ใช้คือ ${MJ[m.work][1]}`]].concat(w.mc === null ? [] : [['ตะวันตก', `เป้าหมายการงานแนว${W_SIGN[Math.floor(w.mc / 30)]}`]])) +
+    block('เงิน', [['ดวงเกิด', g.money], ['เมทริกซ์', `จุดแข็งที่ใช้คือ ${MJ[m.money][1]}`]]) +
+    block('ความรัก', [['ดวงเกิด', g.love], ['เมทริกซ์', `จุดแข็งคือ ${MJ[m.love][1]} แต่ระวัง${MJ[m.love][2]}`], ['ตะวันตก', `ใจต้องการแบบนี้: ${W_SIGN[Math.floor(w.moon / 30)]}`]]) +
+    block('ข้อควรระวัง', [['เรื่องหลัก', MJ[m.E][2]]].concat(w.hard ? [['ตะวันตก', `${W_PL[w.hard.i][2]}กับ${W_PL[w.hard.j][2]}มักดึงกัน`]] : [])) +
+    (lagna ? '' : '<p class="sub">ใส่เวลาเกิดเพื่อให้ลัคนาร่วมคำนวณด้วย</p>');
+}
+
 /* ============ ดวงเมือง ============ */
 const CTY = (`TH17820421 AD12780908 AU17880126 AT19551026 BT19071217 CN19491001 DK18490605 FR17890714 HU19561023 IR19790401 JP19470503 LA19751202 NP20150919 NZ18400206 OM17441120 RU19900612 SM03010903 SA19320923 ZA19940427 TW19120101 TR19231029 GB18010101 ZW19800418 ET19910528 AF19190819 AL19121128 DZ19620705 AO19751111 AG19811101 AR18160709 AM19910921 AZ19911018 BS19730710 BH19711216 BD19710326 BB19661130 BY19440703 BE18310721 BZ19810921 BJ19600801 BO18250806 BA19920301 BW19660930 BR18220907 BN19840223 BG19080922 BF19600805 BI19620701 KH19531109 CM19720520 CA18670701 CV19750705 CF19600813 TD19600811 CL18100918 CO18100720 KM19750706 CD19600630 CG19600815 CR18210915 HR19900530 CU19020520 CY19601001 CZ19930101 DJ19770627 DM19781103 DO18440227 EC18090810 EG19520723 SV18210915 GQ19681012 ER19910524 EE19180224 SZ19680906 FJ19701010 FI19171206 GA19600817 GM19650218 GE19180526 DE19901003 GH19570306 GR18210325 GD19740207 GT18210915 GN19581002 GW19730924 GY19660526 HT18040101 HN18210915 IS19440617 IN19470815 ID19450817 IQ19321003 IL19480514 IT18610317 CI19600807 JM19620806 JO19460525 KZ19911216 KE19631212 KI19790712 XK20080217 KW19610225 KG19910831 LV19181118 LB19431122 LS19661004 LR18470726 LY19511224 LI18660815 LT19180216 MG19600626 MW19640706 MY19570831 MV19650726 ML19600922 MT19640921 MH19790501 MR19601128 MU19680312 MX18100916 FM19861103 MD19910827 MN19111229 ME20060521 MA19551118 MZ19750625 MM19480104 NA19900321 NR19680131 NI18210915 NE19600803 NG19601001 KP19450815 MK19910908 NO18140517 PK19470814 PW19941001 PS19881115 PA19031103 PG19750916 PY18110514 PE18210728 PH18980612 PL19181111 PT16401201 QA18781218 RO19181201 RW19620701 KN19830919 LC19790222 VC19791027 WS19620601 ST19750712 SN19600404 RS18350215 SC19760629 SL19610427 SG19650809 SK19930101 SI19910625 SB19780707 SO19600701 KR19450815 SS20110709 LK19480204 SD19560101 SR19751125 CH12910801 SE15230606 SY19460417 TJ19910909 TZ19611209 TL20020520 TG19600427 TO19700604 TT19620831 TN19560320 TM19910927 TV19781001 UG19621009 UA19910824 AE19711202 US17760704 UY18250825 UZ19910901 VU19800730 VA19290211 VE18110705 VN19450902 YE19671130 ZM19641024`.split(' ').map((c) => [c, 0])).concat(`IE19221206 LU18390419 MC12970108 NL18150316 ES19781229`.split(' ').map((c) => [c, 1]));
 const CTY_NAME = new Intl.DisplayNames(['th'], { type: 'region' });
@@ -1713,8 +1747,19 @@ function ctyChart(code) {
   const y = +code.slice(2, 6), t = new Date(0);
   t.setUTCFullYear(y, +code.slice(6, 8) - 1, +code.slice(8, 10));
   const th = code.startsWith('TH'); // ไทยมีเวลา 06:54 น. ประเทศอื่นใช้เที่ยง UTC
-  return { y, P: wPlanets(t.getTime() / 86400000 + 2440587.5 + (th ? -0.0046 : 0.5)) };
+  return { y, star: cityStar(t), P: wPlanets(t.getTime() / 86400000 + 2440587.5 + (th ? -0.0046 : 0.5)) };
 }
+/* ดาวประจำเมือง = ดาวของวันที่ก่อตั้ง (ก่อน ค.ศ. 1582 ใช้ปฏิทินจูเลียน) ไม่รู้เวลา จึงนับวันพุธเป็นพุธกลางวัน */
+function cityStar(t) {
+  let y = t.getUTCFullYear(), m = t.getUTCMonth() + 1;
+  if (y >= 1582) return cycleIndex(new Date(y, m - 1, t.getUTCDate()), false);
+  if (m < 3) { y--; m += 12; }
+  const jdn = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + t.getUTCDate() - 1524;
+  const sunday = new Date(2023, 0, 1 + (jdn + 1) % 7); // 1 ม.ค. 2023 เป็นวันอาทิตย์
+  return cycleIndex(sunday, false);
+}
+const starValue = (k) => ({ 5: 1, 4: 0.5, 3: 0, 1: -1 })[THAKSA[ringPos(k, birthIdx)].score];
+const starText = (k) => `ดาว${pname(k)} เป็น${THAKSA[ringPos(k, birthIdx)].name}ของคุณ (${starValue(k) > 0 ? 'ส่งเสริม' : starValue(k) < 0 ? 'ต้องระวัง' : 'กลาง ๆ'})`;
 function ctyScore(w, by, c) {
     const hits = [];
     const score = {};
@@ -1731,8 +1776,8 @@ function ctyScore(w, by, c) {
     }
     const gap = (((by - c.y) % 12) + 12) % 12;
     const zod = gap === 4 || gap === 8 ? 1 : gap === 6 ? -1 : 0;
-    const total = score['งาน'] + score['เงิน'] + score['ความรัก'] + zod;
-    return { score, hits, zod, total };
+    const total = score['งาน'] + score['เงิน'] + score['ความรัก'] + zod + starValue(c.star);
+    return { score, hits, zod, total, star: c.star };
 }
 function renderCountries() {
   const box = $('sumCty'), w = window.sumW;
@@ -1750,6 +1795,7 @@ function renderCountries() {
     const li = (a) => a.map((h) => `<li>${h.topic}: ${h.text}</li>`).join('') || '<li>ไม่มีมุมที่เด่น</li>';
     $('ctyOut').innerHTML = `<p><b>${c.name}</b> (ใช้วันที่ ${+c.d.slice(8)}/${+c.d.slice(6, 8)}/${c.y + 543}${c.x ? ' *' : ''})</p>` +
       Object.entries(c.score).map(([k, v]) => `<p>${k}: ${v > 0.5 ? 'ส่งเสริม' : v < -0.5 ? 'ต้องระวัง' : 'กลาง ๆ'}</p>`).join('') +
+      `<p>ดาวประจำเมือง: ${starText(c.star)}</p>` +
       `<p>นักษัตร: ${c.zod > 0 ? 'ถูกโฉลก' : c.zod < 0 ? 'ชงกัน' : 'กลาง ๆ'}</p><p><b>จุดหนุน</b></p><ul>${li(best)}</ul><p><b>จุดขัด</b></p><ul>${li(worst)}</ul>` +
       `<p><b>วิธีเสริม:</b> ${c.total >= 0 ? 'ใช้จุดหนุนข้างบนนำ เริ่มจากงานหรือแผนระยะสั้นก่อน' : 'เผื่อเวลาและเงินสำรอง ตรวจสัญญาให้ละเอียด และหาคนในพื้นที่ช่วย'}</p>`;
   };
@@ -1758,11 +1804,11 @@ function renderCountries() {
   const word = (v) => (v > 0.5 ? 'ส่งเสริม' : v < -0.5 ? 'ต้องระวัง' : 'กลาง ๆ');
   const econ = 'US CN JP KR DE GB FR IN IL SG TW AE CA AU CH NL SA RU BR VN MY ID TH'.split(' ')
     .map((k) => list.find((c) => c.code === k)).sort((a, b) => b.total - a.total)
-    .map((c, n) => `<p><b>${n + 1}. ${c.name}${c.x ? ' *' : ''}</b><br>${Object.entries(c.score).map(([k, v]) => `${k} ${word(v)}`).join(' · ')}</p>`).join('');
+    .map((c, n) => `<p><b>${n + 1}. ${c.name}${c.x ? ' *' : ''}</b><br>${Object.entries(c.score).map(([k, v]) => `${k} ${word(v)}`).join(' · ')}<br>${starText(c.star)}</p>`).join('');
   box.innerHTML = `<h2>ดวงคุณกับดวงเมือง ${list.length} ประเทศ</h2><div class="brief"><p><b>ประเทศเศรษฐกิจยอดนิยม เรียงตามแรงหนุน</b></p>${econ}</div>` +
     group('หนุนรวมที่สุด', 'total') + group('เด่นเรื่องงาน', 'งาน') + group('เด่นเรื่องเงิน', 'เงิน') + group('เด่นเรื่องความรัก', 'ความรัก') + group('ควรระวัง', 'total', -1) +
     `<div class="form-row"><label for="ctyPick">ดูรายประเทศ</label><select id="ctyPick">${sorted.map((c) => `<option value="${c.code}">${c.name}</option>`).join('')}</select></div><div class="brief" id="ctyOut"></div>` +
-    '<p class="sub">เทียบมุมดาวตะวันตกกับปีนักษัตรแบบประมาณ วันกำเนิดส่วนใหญ่มาจากรายการวันเอกราชและวันชาติในวิกิพีเดีย เครื่องหมาย * คือวันที่ยังไม่ได้ตรวจกับแหล่งอ้างอิง ประเทศที่กำเนิดก่อน พ.ศ. 2343 คำนวณคลาดได้มาก ไม่ควรใช้ตัดสินเรื่องย้ายประเทศหรือการเงินเพียงอย่างเดียว</p>';
+    '<p class="sub">แรงหนุนรวม = มุมดาวตะวันตก + ปีนักษัตร + ดาวประจำเมือง (ดาวของวันก่อตั้ง เทียบทักษาวันเกิดคุณ) เป็นค่าประมาณ วันกำเนิดส่วนใหญ่มาจากรายการวันเอกราชและวันชาติในวิกิพีเดีย เครื่องหมาย * คือวันที่ยังไม่ได้ตรวจกับแหล่งอ้างอิง ประเทศที่กำเนิดก่อน พ.ศ. 2343 คำนวณคลาดได้มาก ไม่ควรใช้ตัดสินเรื่องย้ายประเทศหรือการเงินเพียงอย่างเดียว</p>';
   renderProvinces();
   $('ctyPick').value = pick;
   $('ctyPick').onchange = () => show($('ctyPick').value);
@@ -1794,7 +1840,7 @@ function renderProvinces() {
     const [y, m, d] = date.split('-').map(Number), t = new Date(0);
     t.setUTCFullYear(y, m - 1, d);
     const at = date === '1782-04-21' ? -0.0046 : 5 / 24; // กรุงเทพฯ 06:54 น. จังหวัดอื่นใช้เที่ยงวัน
-    const c = { y, P: wPlanets(t.getTime() / 86400000 + 2440587.5 + at) };
+    const c = { y, star: cityStar(t), P: wPlanets(t.getTime() / 86400000 + 2440587.5 + at) };
     return { name, date, mark: !own && fixed[1] ? ' *' : '', ...ctyScore(w, by, c) };
   });
   const have = list.filter((c) => c.date).sort((a, b) => b.total - a.total);
@@ -1804,7 +1850,7 @@ function renderProvinces() {
   provPick = provPick || names[0];
   const cur = list.find((c) => c.name === provPick) || list[0];
   box.innerHTML = `<h2>ดวงคุณกับดวงจังหวัด ${list.length} จังหวัด</h2><div class="brief"><p><b>จังหวัดที่มีวันแล้ว ${have.length} แห่ง เรียงตามแรงหนุน</b></p>` +
-    have.map((c, n) => `<p><b>${n + 1}. ${c.name}${c.mark}</b><br>${Object.entries(c.score).map(([k, v]) => `${k} ${word(v)}`).join(' · ')}</p>`).join('') + '</div>' +
+    have.map((c, n) => `<p><b>${n + 1}. ${c.name}${c.mark}</b><br>${Object.entries(c.score).map(([k, v]) => `${k} ${word(v)}`).join(' · ')}<br>${starText(c.star)}</p>`).join('') + '</div>' +
     `<details><summary>จังหวัดที่รู้แค่ปี เทียบเฉพาะนักษัตร</summary><ul>${yearOnly}</ul></details>` +
     `<div class="form-row"><label for="provPick">จังหวัด</label><select id="provPick">${list.map((c) => `<option value="${c.name}">${c.name}${c.date ? '' : c.year ? ' (รู้แค่ปี)' : ' (ยังไม่มีวัน)'}</option>`).join('')}</select></div>` +
     `<div class="form-row"><label for="provDate">วันก่อตั้งหรือฤกษ์หลักเมือง (กรอกหรือแก้ได้ ปี ค.ศ.)</label><input id="provDate" type="date" value="${cur.date || ''}"></div>` +
