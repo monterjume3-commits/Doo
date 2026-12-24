@@ -151,6 +151,11 @@ legend{font-weight:600;color:var(--gold);padding:0}
 .bz-bar{display:grid;grid-template-columns:5.5rem 1fr 2.8rem;gap:.5rem;align-items:center;margin:.35rem 0}
 .bz-bar i{height:.8rem;background:var(--lacquer);border-radius:4px;overflow:hidden}
 .bz-bar u{display:block;height:100%}
+.hc label{display:flex;gap:.6rem;align-items:flex-start;padding:.3rem 0}
+.hc input{margin-top:.4rem}
+.hc p{display:none;margin:0 0 .5rem 1.8rem;color:var(--gold)}
+.hc:has(input:checked) p{display:block}
+input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px solid var(--gold-dim);padding:.6rem .7rem;width:100%;max-width:260px}
 </style>
 </head>
 <body>
@@ -363,8 +368,13 @@ legend{font-weight:600;color:var(--gold);padding:0}
       <p class="slot-name" id="cpOut" style="text-align:center;font-size:1.4rem">–</p>
       <p class="sub" id="cpMsg" aria-live="polite">ถือมือถือแนวราบ ให้หัวเครื่องชี้ไปทางที่อยากวัด อยู่ห่างโลหะและเครื่องใช้ไฟฟ้า</p>
       <button type="button" id="cpDoor" disabled>ใช้ทิศนี้เป็นทิศประตูบ้าน</button>
+          <p class="sub">ตรวจอัตโนมัติ: หันหัวมือถือไปทางเดียวกับหัวเตียง หรือทางที่คุณหันหน้าตอนนั่งโต๊ะ แล้วกดปุ่ม</p>
+          <button type="button" class="cpCheck" data-what="หัวเตียง">ตรวจทิศหัวเตียง</button>
+          <button type="button" class="cpCheck" data-what="หน้าโต๊ะทำงาน">ตรวจทิศโต๊ะทำงาน</button>
+          <div id="cpRes" aria-live="polite"></div>
       </div>
       <div id="fs"></div>
+<h2>เช็กลิสต์ตรวจบ้าน</h2><p class="sub">ติ๊กข้อที่ตรงกับบ้านคุณ จะมีวิธีแก้ขึ้นมา</p><p id="hcSum" class="brief" aria-live="polite">ยังไม่ได้ติ๊กข้อไหน</p><div id="hc"><fieldset><legend>รูปที่ดินและผังบ้าน</legend><div class="hc"><label><input type="checkbox"> ที่ดินหรือบ้านมีมุมแหว่ง</label><p>เติมมุมด้วยสวน ไฟส่องสว่าง หรือกระถางต้นไม้</p></div><div class="hc"><label><input type="checkbox"> ที่ดินชายธง (สามเหลี่ยม)</label><p>กั้นมุมแหลมทำเป็นสวนหรือที่เก็บของ ให้ส่วนใช้อยู่เป็นสี่เหลี่ยม</p></div><div class="hc"><label><input type="checkbox"> บันไดตรงกับประตูหน้า</label><p>วางฉากหรือชั้นโปร่งคั่น โดยเว้นทางเดินให้กว้างพอ</p></div><div class="hc"><label><input type="checkbox"> กลางบ้านเป็นห้องน้ำหรือรกทึบ</label><p>เก็บให้โล่ง แห้ง สว่าง และระบายอากาศดี</p></div></fieldset><fieldset><legend>ห้องนอน</legend><div class="hc"><label><input type="checkbox"> ปลายเท้าชี้ตรงประตู</label><p>ย้ายเตียงเยื้องประตู หรือวางตู้เตี้ยคั่นโดยไม่ขวางทางออก</p></div><div class="hc"><label><input type="checkbox"> มีคานหรือของหนักเหนือเตียง</label><p>เลื่อนเตียงให้พ้น หรือทำฝ้าปิดคาน</p></div><div class="hc"><label><input type="checkbox"> กระจกส่องเตียง</label><p>หันกระจกทางอื่น หรือคลุมผ้าตอนนอน</p></div><div class="hc"><label><input type="checkbox"> หัวเตียงไม่พิงผนัง</label><p>ชิดผนังทึบ หรือใส่พนักหัวเตียงที่แข็งแรง</p></div></fieldset><fieldset><legend>โต๊ะทำงาน</legend><div class="hc"><label><input type="checkbox"> นั่งหันหลังให้ประตู</label><p>หมุนโต๊ะให้เห็นประตู หรือวางกระจกเล็กไว้มองด้านหลัง</p></div><div class="hc"><label><input type="checkbox"> หลังไม่มีผนังพิง</label><p>ใช้เก้าอี้พนักสูง หรือตั้งตู้ด้านหลัง</p></div></fieldset><fieldset><legend>ครัวและห้องน้ำ</legend><div class="hc"><label><input type="checkbox"> เตาติดอ่างน้ำหรือตู้เย็น</label><p>เว้นระยะ หรือคั่นด้วยเคาน์เตอร์หรือแผ่นไม้</p></div><div class="hc"><label><input type="checkbox"> ประตูห้องน้ำตรงประตูหน้าหรือเตียง</label><p>ปิดประตูห้องน้ำไว้ ติดม่าน และระบายอากาศให้ดี</p></div></fieldset><fieldset><legend>ทางเข้าและรอบบ้าน</legend><div class="hc"><label><input type="checkbox"> ประตูหน้าตรงกับประตูหลัง</label><p>วางฉากหรือชั้นโปร่งคั่น โดยไม่ขวางทางหนีไฟ</p></div><div class="hc"><label><input type="checkbox"> หน้าประตูรกหรือมืด</label><p>เก็บของออกและเปิดไฟให้สว่าง</p></div><div class="hc"><label><input type="checkbox"> ถนนหรือซอยพุ่งตรงเข้าบ้าน</label><p>ปลูกแนวต้นไม้หรือทำรั้วทึบด้านนั้น</p></div><div class="hc"><label><input type="checkbox"> มุมตึกแหลมชี้เข้าประตูหรือหน้าต่าง</label><p>ติดม่านหรือวางกระถางต้นไม้บัง</p></div></fieldset></div>
     </section>
     <section class="panel" data-tab="pair" aria-labelledby="pair-h">
       <h2 id="pair-h">ดวงคู่</h2>
@@ -388,6 +398,15 @@ legend{font-weight:600;color:var(--gold);padding:0}
     </section>
     
   </div>
+<section class="panel" id="more"><h2>ตำราเสริม</h2>
+<details><summary>ยามอุบากอง</summary><p><input id="ubT" class="mx" type="datetime-local"></p><div id="ubOut" aria-live="polite"></div></details>
+<details><summary>ชื่อตามทักษา</summary><p><select id="mxDay"></select></p><p><input id="mxName" class="mx" placeholder="ชื่อ"></p><div id="mxNameOut" aria-live="polite"></div></details>
+<details><summary>เลขศาสตร์ (ชื่อ เบอร์ ทะเบียน)</summary><p><input id="mxNum" class="mx" placeholder="พิมพ์ชื่อหรือตัวเลข"></p><p id="mxNumOut" aria-live="polite"></p></details>
+<details><summary>สมพงศ์ปีนักษัตร</summary><p>ปีเกิด พ.ศ. (ต้นปีก่อนตรุษจีนให้ลบ 1)</p><p><input id="mxA" class="mx" type="number" placeholder="ของคุณ"> <input id="mxB" class="mx" type="number" placeholder="อีกคน"></p><p id="mxPair" aria-live="polite"></p></details>
+<details><summary>อี้จิง</summary><p>นึกคำถามหนึ่งข้อ แล้วกดเสี่ยง</p><button type="button" id="mxI">เสี่ยงอี้จิง</button><div id="mxIOut" aria-live="polite"></div></details>
+<details><summary>เซียมซี</summary><button type="button" id="mxS">เขย่าเซียมซี</button><p id="mxSOut" aria-live="polite"></p></details>
+<details><summary>ทำนายฝัน</summary><p><input id="mxDream" class="mx" placeholder="ฝันเห็นอะไร เช่น งู"></p><ul id="mxDreamOut"></ul></details>
+<p class="sub">เป็นความเชื่อและฉบับย่อ คำเซียมซีแต่งขึ้นใหม่สำหรับแอปนี้</p></section>
 </main>
 
 <footer>
@@ -1440,6 +1459,10 @@ const KUA = {
 };
 const KUA_USE = [['ความเจริญ เงิน', 'หันหน้าโต๊ะทำงาน'], ['สุขภาพ', 'หันหัวเตียง'], ['ความสัมพันธ์', 'มุมนั่งคุยหรือกินข้าว'], ['ความสงบ', 'มุมอ่านหนังสือ'],
   ['ติดขัดเล็กน้อย', 'ที่เก็บของ'], ['ทะเลาะ เสียของ', 'ที่เก็บของ'], ['เรื่องวุ่นวาย', 'ห้องน้ำหรือที่เก็บของ'], ['หนักสุด', 'เลี่ยงหันหน้าหรือหันหัวนอน']];
+/* ระดับตามลำดับค่าใน KUA: บวกคือดี ลบคือควรเลี่ยง (4 = แรงสุด) */
+const KUA_LV = [4, 3, 2, 1, -1, -3, -2, -4];
+const KUA_BG = { 4: '#1f7a45', 3: '#2c6b42', 2: '#365c40', 1: '#3d4d3c', '-1': '#5c3a2c', '-2': '#743023', '-3': '#8c271b', '-4': '#a51d12' };
+const lvName = (k) => `${KUA_LV[k] > 0 ? 'ดี' : 'ร้าย'} ระดับ ${Math.abs(KUA_LV[k])}`;
 const digit = (n) => (n - 1) % 9 + 1;
 const kuaOf = (year, male) => {
   const d = digit(year), k = (male ? (11 - d) : (d + 4)) % 9 || 9;
@@ -1460,13 +1483,13 @@ function renderFs(birth, tm) {
     const kua = kuaOf(bazi(birth, tm).year, $('gender').value === 'm'), t = KUA[kua];
     const cell = (i) => {
       const k = t.indexOf(i);
-      return `<div class="${k > 3 ? 'no' : ''}"><span>${DIRS[i].replace('ตะวันออกเฉียง', 'ออกเฉียง').replace('ตะวันตกเฉียง', 'ตกเฉียง')}</span><b>${k < 4 ? 'ดี' : 'เลี่ยง'}</b><span>${KUA_USE[k][0]}</span></div>`;
+      return `<div class="${k > 3 ? 'no' : ''}" style="background:${KUA_BG[KUA_LV[k]]}"><span>${DIRS[i].replace('ตะวันออกเฉียง', 'ออกเฉียง').replace('ตะวันตกเฉียง', 'ตกเฉียง')}</span><b>${lvName(k)}</b><span>${KUA_USE[k][0]}</span></div>`;
     };
     const grid = [7, 0, 1, 6, null, 2, 5, 4, 3].map((i) => (i === null ? `<div><b>กว้า ${kua}</b></div>` : cell(i))).join('');
     const door = $('door').value;
     html = `<p>เลขกว้าของคุณคือ <b>${kua}</b> (กลุ่มทิศ${[1, 3, 4, 9].includes(kua) ? 'ตะวันออก' : 'ตะวันตก'})</p>
-      <div class="fs-grid">${grid}</div><p class="sub">ด้านบนของผังคือทิศเหนือ</p>
-      <ul>${t.slice(0, 4).map((d, k) => `<li><b>${DIRS[d]}</b> (${KUA_USE[k][0]}): ${KUA_USE[k][1]}</li>`).join('')}</ul>
+      <div class="fs-grid">${grid}</div><p class="sub">ด้านบนของผังคือทิศเหนือ ระดับ 4 แรงที่สุด ทั้งฝั่งดีและร้าย</p>
+      <ul>${t.slice(0, 4).map((d, k) => `<li><b>${DIRS[d]}</b> (${lvName(k)}, ${KUA_USE[k][0]}): ${KUA_USE[k][1]}</li>`).join('')}</ul>
       <p>หันหน้าหรือหันหัวนอนไป<b>${DIRS[t[7]]}</b> ควรเลี่ยงที่สุด</p>` +
       (door === '' ? '' : `<p class="brief">ประตูบ้านทิศ${DIRS[door]} ${t.indexOf(Number(door)) < 4 ? 'เป็นทิศดีของคุณ' : 'ไม่ใช่ทิศดีของคุณ ไม่ต้องรื้อประตู ให้จัดโต๊ะและเตียงไปทิศดีแทน'}</p>`);
   }
@@ -1510,7 +1533,7 @@ function drawCompass() {
   $('cpSvg').innerHTML = g + '</g><path d="M100 2 L92 16 L108 16Z" fill="#b8371f" stroke="#d6b25e"/><circle cx="100" cy="110" r="4" fill="#d6b25e"/>';
   if (heading === null) return;
   const i = Math.round(h / 45) % 8, k = kua ? KUA[kua].indexOf(i) : -1;
-  $('cpOut').textContent = `${Math.round(h) % 360}° ${DIRS[i]}` + (kua ? ` · ${k < 4 ? 'ดี' : 'เลี่ยง'} (${KUA_USE[k][0]})` : '');
+  $('cpOut').textContent = `${Math.round(h) % 360}° ${DIRS[i]}` + (kua ? ` · ${lvName(k)} (${KUA_USE[k][0]})` : '');
 }
 function onTurn(e) {
   let h = null;
@@ -2308,6 +2331,95 @@ $('skyShow').addEventListener('click', () => {
   $('skyShow').setAttribute('aria-expanded', String(show));
   if (!show && skyCpOn) skyCompass(false);
 });
+</script>
+<script>
+const hcBoxes = [...document.querySelectorAll('#hc input')];
+const hcKey = (x) => x.parentElement.textContent.trim();
+try { const saved = JSON.parse(localStorage.getItem('hc') || '[]'); hcBoxes.forEach((x) => { x.checked = saved.includes(hcKey(x)); }); } catch (e) {}
+function hcShow() {
+  try { localStorage.setItem('hc', JSON.stringify(hcBoxes.filter((x) => x.checked).map(hcKey))); } catch (e) {}
+  const n = document.querySelectorAll('#hc input:checked').length;
+  document.getElementById('hcSum').textContent = n ? `พบ ${n} ข้อที่ควรปรับ ดูวิธีแก้ใต้แต่ละข้อ` : 'ยังไม่ได้ติ๊กข้อไหน';
+}
+document.getElementById('hc').addEventListener('change', hcShow);
+hcShow();
+</script>
+<script>
+document.querySelectorAll('.cpCheck').forEach((btn) => btn.addEventListener('click', () => {
+  const what = btn.dataset.what, kua = myKua();
+  let line = document.querySelector(`#cpRes p[data-what="${what}"]`);
+  if (!line) { line = document.createElement('p'); line.className = 'brief'; line.dataset.what = what; document.getElementById('cpRes').append(line); }
+  if (heading === null) { line.textContent = 'ยังอ่านเข็มทิศไม่ได้'; return; }
+  if (!kua) { line.textContent = 'กรอกวันเกิดและเพศกำเนิดด้านบนก่อน'; return; }
+  const i = Math.round(heading / 45) % 8, k = KUA[kua].indexOf(i);
+  line.textContent = `${what}: ทิศ${DIRS[i]} ${lvName(k)} (${KUA_USE[k][0]})` + (k < 4 ? ' ใช้ได้เลย' : ` ลองหันไปทิศ${KUA[kua].slice(0, 4).map((d) => DIRS[d]).join(' หรือ ')}`);
+}));
+</script>
+<script>
+(() => {
+const q = (i) => document.getElementById(i);
+const L = ['อะาิีึืุูเแโใไั','กขคฆง','จฉชซฌญ','ฎฏฐฑฒณ','ดตถทธน','บปผฝพฟภม','ยรลว','ศษสหฬฮ'];
+const G = ['อาทิตย์','จันทร์','อังคาร','พุธ (กลางวัน)','เสาร์','พฤหัสบดี','พุธ (กลางคืน)','ศุกร์'];
+const P = ['บริวาร','อายุ','เดช','ศรี','มูละ','อุตสาหะ','มนตรี','กาลกิณี'];
+q('mxDay').innerHTML = G.map((g, i) => `<option value="${i}">เกิดวัน${g}</option>`).join('');
+const nameRun = () => {
+  const d = +q('mxDay').value, rows = [...q('mxName').value].map((c) => [c, L.findIndex((x) => x.includes(c))]).filter((x) => x[1] >= 0).map(([c, g]) => [c, P[(g - d + 8) % 8]]);
+  const bad = rows.filter((x) => x[1] === 'กาลกิณี').map((x) => x[0]);
+  q('mxNameOut').innerHTML = rows.length ? `<p class="brief">${bad.length ? 'มีกาลกิณี: ' + bad.join(' ') : 'ไม่พบอักษรกาลกิณี'}</p><p>${rows.map((x) => `${x[0]} = ${x[1]}`).join(', ')}</p>` : '';
+};
+q('mxName').oninput = q('mxDay').onchange = nameRun;
+const V = ['กดถทภฤาำุ่','ขบปงชเแู้','ตฑฒฆ๋','คธรญษะโัิ','ฉณฌนมหฎฬฮึ','จลวอใ','ศสซีื๊','ยผฝพฟ็','ฏฐไ์'];
+const N = ['เป็นผู้นำ เริ่มต้นดี','อ่อนไหว ประสานคนเก่ง','กล้าลงมือ ใจร้อน','ช่างคิด พูดเก่ง','ปัญญาและการเรียนรู้','เสน่ห์ ศิลปะ การเงินหมุนเวียน','อดทน งานหนักก่อนสำเร็จ','ได้โอกาสฉับพลัน ควรรอบคอบ','ก้าวหน้า มีสิ่งช่วยหนุน'];
+q('mxNum').oninput = () => {
+  let sum = 0;
+  for (const c of q('mxNum').value) { if (/\d/.test(c)) sum += +c; else sum += V.findIndex((x) => x.includes(c)) + 1; }
+  q('mxNumOut').textContent = sum ? `ผลรวม ${sum} เลขราก ${(sum - 1) % 9 + 1}: ${N[(sum - 1) % 9]}` : '';
+};
+const Z = 'ชวด ฉลู ขาล เถาะ มะโรง มะเส็ง มะเมีย มะแม วอก ระกา จอ กุน'.split(' ');
+q('mxA').oninput = q('mxB').oninput = () => {
+  const a = +q('mxA').value, b = +q('mxB').value;
+  if (a < 2400 || b < 2400) return (q('mxPair').textContent = '');
+  const i = (a - 547) % 12, j = (b - 547) % 12;
+  const r = Math.abs(i - j) === 6 ? 'ปีชง ต้องคุยและยอมกันมากขึ้น' : (i + j) % 12 === 1 ? 'คู่ฮะ เข้ากันดีมาก' : i !== j && (i - j) % 4 === 0 ? 'สามสหาย ส่งเสริมกัน' : 'กลาง ๆ อยู่ที่การปรับตัว';
+  q('mxPair').textContent = `ปี${Z[i]} กับ ปี${Z[j]}: ${r}`;
+};
+const H = 'สร้างสรรค์,โอนอ่อนรองรับ,เริ่มต้นยาก,อ่อนประสบการณ์,รอคอย,ขัดแย้ง,กองทัพมีวินัย,รวมพวก,สะสมทีละน้อย,ก้าวอย่างระวัง,สงบรุ่งเรือง,ติดขัด,ร่วมมือกับผู้คน,มั่งมี,ถ่อมตน,กระตือรือร้น,ติดตาม,แก้สิ่งเสีย,เข้าใกล้,เฝ้าสังเกต,ตัดอุปสรรค,ตกแต่งงดงาม,เสื่อมถอย,หวนกลับ,ซื่อตรง,สั่งสมกำลัง,บำรุงเลี้ยง,แบกเกินกำลัง,อันตรายซ้อน,สว่างชัด,ดึงดูดกัน,ยืนยาว,ถอยออกมา,พลังใหญ่,ก้าวหน้า,แสงถูกบัง,ครอบครัว,เห็นต่าง,มีสิ่งกีดขวาง,คลี่คลาย,ลดลง,เพิ่มพูน,ตัดสินใจเด็ดขาด,พบโดยไม่คาด,ชุมนุม,ไต่ขึ้น,อ่อนล้า,บ่อน้ำ,เปลี่ยนแปลง,หม้อหลอมของใหม่,ฟ้าร้องตื่นตัว,หยุดนิ่ง,ค่อยเป็นค่อยไป,ฐานะยังไม่มั่นคง,อุดมเต็มที่,คนเดินทาง,อ่อนโยนแทรกซึม,เบิกบาน,กระจายออก,รู้ขอบเขต,จริงใจ,เกินเล็กน้อย,สำเร็จแล้ว,ยังไม่สำเร็จ'.split(',');
+const W = [[1,34,5,26,11,9,14,43],[25,51,3,27,24,42,21,17],[6,40,29,4,7,59,64,47],[33,62,39,52,15,53,56,31],[12,16,8,23,2,20,35,45],[44,32,48,18,46,57,50,28],[13,55,63,22,36,37,30,49],[10,54,60,41,19,61,38,58]];
+const T = ['111','100','010','001','000','011','101','110'];
+q('mxI').onclick = () => {
+  const y = Array.from({ length: 6 }, () => (Math.random() < 0.5 ? 1 : 0));
+  const n = W[T.indexOf(y.slice(0, 3).join(''))][T.indexOf(y.slice(3).join(''))];
+  q('mxIOut').innerHTML = `<p style="font-family:monospace">${[...y].reverse().map((v) => (v ? '━━━━━' : '━━ ━━')).join('<br>')}</p><p class="brief">ลายที่ ${n}: ${H[n - 1]}</p>`;
+};
+const S = ['ดีมาก สิ่งที่รอใกล้มาถึง','ดี มีคนช่วย กล้าเอ่ยปาก','ดี ทำต่อไปจะเห็นผล','ปานกลาง ค่อยเป็นค่อยไป','ปานกลาง ตรวจรายละเอียดก่อนตกลง','ดี การงานมีช่องทางใหม่','ปานกลาง เก็บเงินไว้ก่อน','ควรรอ ยังไม่ถึงเวลา','ควรระวังคำพูด','ดี ความรักคุยกันแล้วคลี่คลาย','ควรพัก ดูแลสุขภาพ','ควรระวัง อย่ารีบลงทุน'];
+q('mxS').onclick = () => { const i = Math.floor(Math.random() * S.length); q('mxSOut').textContent = `ใบที่ ${i + 1}: ${S[i]}`; };
+const D = { งู: 'ตำราว่าจะพบคู่หรือมีคนเข้ามาผูกพัน', ช้าง: 'ผู้ใหญ่อุปถัมภ์', ฟันหัก: 'ห่วงคนในครอบครัว ลองติดต่อถามข่าว', น้ำใส: 'ราบรื่น มีลาภ', น้ำท่วม: 'เรื่องกังวลล้นใจ', ไฟไหม้: 'มีการเปลี่ยนแปลง', ทอง: 'มีโชคหรือข่าวดี', เงิน: 'ระวังรายจ่าย', ปลา: 'มีลาภ', เด็ก: 'สิ่งใหม่กำลังเริ่ม', คนตาย: 'ตำราว่าอายุยืน หรือคิดถึงกัน', บ้าน: 'เรื่องความมั่นคงของชีวิต', บิน: 'ก้าวหน้า เป็นอิสระ', ตกจากที่สูง: 'กังวลเรื่องเสียการควบคุม', พระ: 'มีสิ่งคุ้มครอง สบายใจขึ้น', หมา: 'เรื่องเพื่อนหรือบริวาร' };
+const dream = () => {
+  const t = q('mxDream').value.trim(), hit = Object.keys(D).filter((k) => !t || t.includes(k) || k.includes(t));
+  q('mxDreamOut').innerHTML = hit.map((k) => `<li><b>${k}</b>: ${D[k]}</li>`).join('') || '<li>ยังไม่มีคำนี้ ลองคำสั้น ๆ</li>';
+};
+q('mxDream').oninput = dream; dream();
+})();
+</script>
+<script>
+(() => {
+// แถว อาทิตย์..เสาร์, ช่อง เช้า สาย เที่ยง บ่าย เย็น (เลข = จำนวนศูนย์)
+const U = ['4x021', '14x02', '214x0', '0214x', 'x0214', '4x021', '14x02'];
+const M = { 4: 'สี่ศูนย์: ดีมาก มีลาภ', 2: 'สองศูนย์: ดี รีบเดินทางได้', 1: 'ศูนย์เดียว: ยังไม่ควรไป', 0: 'ปลอดศูนย์: ปลอดภัย แต่ไม่มีลาภ', x: 'กากบาท: ห้ามเดินทาง' };
+const day = ['06:01–08:24', '08:25–10:48', '10:49–13:12', '13:13–15:36', '15:37–18:00'];
+const night = ['18:01–20:24', '20:25–22:48', '22:49–01:12', '01:13–03:36', '03:37–06:00'];
+const el = document.getElementById('ubT'), out = document.getElementById('ubOut');
+const show = () => {
+  if (!el.value) { out.textContent = ''; return; }
+  const d = new Date(el.value), min = d.getHours() * 60 + d.getMinutes();
+  const since = (min - 361 + 1440) % 1440, isNight = since >= 720, i = Math.min(4, Math.floor((since % 720) / 144));
+  const wd = (d.getDay() + (min < 361 ? 6 : 0)) % 7, times = isNight ? night : day;
+  out.innerHTML = `<p class="brief"><b>${M[U[wd][i]]}</b> (${times[i]} น.)</p><ul>${times.map((t, k) => `<li>${k === i ? '<b>' : ''}${t} น. ${M[U[wd][k]]}${k === i ? '</b>' : ''}</li>`).join('')}</ul><p class="sub">ก่อน 06:01 น. นับเป็นคืนของวันก่อนหน้า</p>`;
+};
+el.value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+el.addEventListener('input', show);
+show();
+})();
 </script>
 </body>
 </html>
