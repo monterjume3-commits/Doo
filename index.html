@@ -193,6 +193,7 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
       <label for="gender">เพศกำเนิด (ใช้คำนวณวัยจร)</label>
       <select id="gender"><option value="">ไม่ระบุ</option><option value="m">ชาย</option><option value="f">หญิง</option></select>
     </div>
+<div class="form-row"><label for="fB">กรุ๊ปเลือด</label><select id="fB" style="max-width:260px"><option value="">ไม่ทราบ</option><option>A</option><option>B</option><option>O</option><option>AB</option></select></div>
     <button id="go" type="button">ดูดวง</button>
     <p class="err" id="err" role="alert" hidden>กรุณาใส่วันเกิดให้ครบและถูกต้อง (ปี พ.ศ. หรือ ค.ศ.)</p>
   </section>
@@ -206,7 +207,7 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
 <button type="button" data-group="4">ดวงคู่</button>
 <button type="button" data-group="2">บ้านและฤกษ์</button>
 <button type="button" data-group="3">เสี่ยงทาย</button>
-<div class="subtabs" data-sub="0" role="group" aria-label="วันนี้"><button type="button" data-go="today">ดวงวันนี้</button><button type="button" data-go="sky">อากาศ</button><button type="button" data-go="city">ดวงเมือง</button></div>
+<div class="subtabs" data-sub="0" role="group" aria-label="วันนี้"><button type="button" data-go="today">ดวงวันนี้</button><button type="button" data-go="sky">อากาศ</button><button type="button" data-go="city">ดวงเมือง</button><button type="button" data-go="mind">ช่วยตัดสินใจ</button></div>
 <div class="subtabs" data-sub="1" role="group" aria-label="ดวงของฉัน"><button type="button" data-go="sum">ภาพรวม</button><button type="button" data-go="natal">ดวงเกิด</button><button type="button" data-go="west">ตะวันตก</button><button type="button" data-go="mx">เมทริกซ์</button></div>
 <div class="subtabs" data-sub="2" role="group" aria-label="บ้านและฤกษ์"><button type="button" data-go="fs">ฮวงจุ้ย</button><button type="button" data-go="plan">ฤกษ์และอาชีพ</button></div>
 <div class="subtabs" data-sub="3" role="group" aria-label="เสี่ยงทาย"><button type="button" data-go="tarot">ทาโรต์</button><button type="button" data-go="more">ตำราเสริม</button></div>
@@ -214,6 +215,7 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
 </nav>
     <div class="panel" data-tab="sum" id="allSum"></div>
 <div class="panel" data-tab="sum" id="rich"></div>
+<div class="panel" data-tab="sum" id="mbSum"></div>
 <section class="panel" data-tab="sum" id="warn"><h2>คำเตือนรวม</h2><p class="sub">กรอกวันเกิดเพื่อดู</p></section>
     <div class="panel" data-tab="city"><div id="sumCty"></div><div id="sumProv"></div></div>
     <div class="panel" data-tab="natal" id="chart"></div>
@@ -386,6 +388,39 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
 <details><summary>เซียมซี</summary><button type="button" id="mxS">เขย่าเซียมซี</button><p id="mxSOut" aria-live="polite"></p></details>
 <details><summary>ทำนายฝัน</summary><p><input id="mxDream" class="mx" placeholder="ฝันเห็นอะไร เช่น งู"></p><ul id="mxDreamOut"></ul></details>
 <p class="sub">เป็นความเชื่อและฉบับย่อ คำเซียมซีแต่งขึ้นใหม่สำหรับแอปนี้</p></section>
+<section class="panel" data-tab="mind" id="mind" hidden>
+<h2>ช่วยตัดสินใจ: MBTI + กรุ๊ปเลือด</h2>
+<p class="sub">MBTI และกรุ๊ปเลือดใช้ชวนคิด ยังไม่มีหลักฐานว่าทำนายผลการตัดสินใจได้</p>
+<div class="form-row"><label for="mdQ">เรื่องที่กำลังตัดสินใจ</label><input id="mdQ" type="text" style="font:inherit;padding:.5rem"></div>
+<div class="form-row"><label for="mdT">MBTI</label><select id="mdT"><option value="">ไม่ทราบ</option></select></div>
+<div class="form-row"><label for="mdB">กรุ๊ปเลือด</label><select id="mdB"><option value="">ไม่ทราบ</option><option>A</option><option>B</option><option>O</option><option>AB</option></select></div>
+<div class="night" id="mdC"></div>
+<div class="brief" id="mdR" aria-live="polite"></div>
+</section>
+<script>
+(() => {
+const $ = (i) => document.getElementById(i);
+const L = {E:'ลองคิดเงียบๆ คนเดียวก่อนตอบรับ',I:'ลองเล่าให้คนที่ไว้ใจฟังสักคน',S:'อีก 1–3 ปี ทางเลือกนี้จะพาไปไหน',N:'มีตัวเลขหรือข้อเท็จจริงอะไรรองรับแล้ว',T:'ใครได้รับผลกระทบ และเขารู้สึกอย่างไร',F:'ถ้าเพื่อนถามเรื่องเดียวกัน จะแนะนำเขาอย่างไร',J:'รีบปิดเรื่องเร็วไปหรือเปล่า ยังขาดข้อมูลอะไร',P:'กำหนดวันตัดสินใจไว้เลยหนึ่งวัน'};
+const B = {A:'ความเชื่อว่ารอบคอบ ใส่ใจรายละเอียด ระวังคิดวนจนช้า',B:'ความเชื่อว่าเป็นตัวของตัวเอง คิดนอกกรอบ ระวังมองข้ามความเห็นคนอื่น',O:'ความเชื่อว่ากล้าลุย มั่นใจ ระวังประเมินความเสี่ยงต่ำไป',AB:'ความเชื่อว่ามีเหตุผล มองได้หลายด้าน ระวังลังเลระหว่างสองทาง'};
+const C = ['มีข้อมูลสำคัญครบแล้ว','ถ้าผลออกมาแย่ที่สุด ยังรับไหว','แก้ไขหรือถอยกลับได้','ตรงกับเป้าหมายระยะยาว','ตอนนี้ใจสงบ ไม่ได้ถูกเร่งหรือกำลังโกรธ'];
+['EI','SN','TF','JP'].reduce((a, p) => a.flatMap((x) => [...p].map((c) => x + c)), ['']).forEach((t) => $('mdT').add(new Option(t, t)));
+C.forEach((c) => { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; l.append(i, c); $('mdC').append(l); });
+const boxes = [...$('mdC').querySelectorAll('input')];
+try { const s = JSON.parse(localStorage.getItem('mind') || '{}'); $('mdQ').value = s.q || ''; $('mdT').value = s.t || ''; $('mdB').value = s.b || ''; boxes.forEach((x, i) => { x.checked = !!(s.c || [])[i]; }); } catch (e) {}
+function show() {
+  const q = $('mdQ').value.trim(), t = $('mdT').value, b = $('mdB').value, c = boxes.map((x) => x.checked), n = c.filter(Boolean).length;
+  try { localStorage.setItem('mind', JSON.stringify({ q, t, b, c })); } catch (e) {}
+  const lines = [(q ? q + ': ' : '') + `ผ่าน ${n}/5 ข้อ — ` + (n === 5 ? 'พร้อมตัดสินใจ' : n >= 3 ? 'เกือบพร้อม เคลียร์ข้อที่เหลือก่อน' : 'ยังไม่ควรรีบ')];
+  if (!c[1]) lines.push('ข้อสำคัญ: ยังไม่ได้ยืนยันว่ารับผลที่แย่ที่สุดไหว');
+  if (t) lines.push('คำถามสำหรับ ' + t + ':', ...[...t].map((x) => '• ' + L[x]));
+  if (b) lines.push('กรุ๊ป ' + b + ': ' + B[b]);
+  $('mdR').replaceChildren(...lines.map((x) => Object.assign(document.createElement('p'), { textContent: x })));
+}
+$('mind').addEventListener('input', show);
+$('mind').addEventListener('change', show);
+show();
+})();
+</script>
 <section class="panel" data-tab="sky" hidden>
     <details id="sky"><summary>ท้องฟ้าและธรรมชาติ (ดูได้โดยไม่ต้องใส่วันเกิด)</summary>
       <div class="form-row"><label for="skyWhen">วันและเวลา (เวลาไทย)</label><input id="skyWhen" type="datetime-local"></div>
@@ -2463,6 +2498,59 @@ const show = () => {
 el.value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 el.addEventListener('input', show);
 show();
+})();
+</script>
+<script>
+(() => {
+const $ = (i) => document.getElementById(i);
+// กลุ่มนิสัย: [ชื่อ, ตัวตน, การงาน, การเงิน, ความรัก]
+const G = {
+NT:['นักคิดวางแผน','ชอบเหตุผลและมองภาพใหญ่','เด่นงานวิเคราะห์ วางระบบ แก้ปัญหายาก','ตั้งแผนระยะยาวได้ดี ระวังมั่นใจในการคาดการณ์เกินไป','พูดความรู้สึกออกมาบ้าง อย่าให้อีกฝ่ายเดา'],
+NF:['นักอุดมคติ','ให้ค่ากับความหมายและผู้คน','เด่นงานสื่อสาร สอน ดูแลคน งานสร้างสรรค์','ระวังใจอ่อนเรื่องให้ยืมเงิน กันเงินเก็บก่อนช่วยคนอื่น','รักลึกซึ้ง ระวังคาดหวังสูงเกินจริง'],
+SJ:['ผู้รักษาระเบียบ','รับผิดชอบและไว้ใจได้','เด่นงานจัดการ บัญชี ราชการ งานที่ต้องละเอียด','เก็บออมเก่ง ระวังพลาดโอกาสเพราะกลัวเสี่ยง','แสดงรักด้วยการดูแล ลองเปิดรับวิธีของอีกฝ่าย'],
+SP:['นักลงมือทำ','ปรับตัวไวและอยู่กับปัจจุบัน','เด่นงานขาย งานช่าง งานหน้างาน งานแก้ปัญหาเฉพาะหน้า','หาเงินคล่อง ระวังจ่ายตามอารมณ์','สร้างสีสันเก่ง แต่เรื่องสัญญาต้องทำให้ได้']};
+// กรุ๊ปเลือด: [จุดเด่น, ข้อควรระวัง]
+const B = {A:['ความรอบคอบ','คิดมากจนเครียด'],B:['ความคิดอิสระ','ทำตามใจจนลืมฟังคนรอบข้าง'],O:['ความกล้าและพลังผลักดัน','ใจร้อน ประเมินความเสี่ยงต่ำไป'],AB:['การมองหลายด้าน','ลังเลและเก็บตัว']};
+function guess(v) {
+  const [y, mo, d] = v.split('-').map(Number), md = mo * 100 + d;
+  // ราศีตะวันตก 0 = เมษ (วันรอยต่อราศีอาจคลาดได้ 1 วัน)
+  const start = [321, 420, 521, 622, 723, 823, 923, 1024, 1123, 1222, 120, 219];
+  let z = 9;
+  for (const i of [10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) if (md >= start[i]) z = i;
+  if (md >= 1222) z = 9;
+  const el = z % 4; // ไฟ ดิน ลม น้ำ
+  let n = [...(v.replace(/-/g, ''))].reduce((a, c) => a + +c, 0);
+  while (n > 9) n = [...String(n)].reduce((a, c) => a + +c, 0);
+  return (el % 2 === 0 ? 'E' : 'I') + (n % 2 ? 'N' : 'S') + (el === 1 || el === 2 ? 'T' : 'F') + (z % 3 === 2 ? 'P' : 'J');
+}
+function render() {
+  const box = $('mbSum'), v = $('birth').value;
+  if (!v) { box.textContent = ''; return; }
+  const real = $('mdT').value, t = real || guess(v), b = $('mdB').value;
+  const g = G[t[1] === 'N' ? 'N' + t[2] : 'S' + t[3]];
+  const el = (tag, x) => Object.assign(document.createElement(tag), { textContent: x });
+  box.replaceChildren(
+    el('h2', 'สรุปรวม ดวง + MBTI + กรุ๊ปเลือด'),
+    el('p', (real ? 'MBTI ของคุณ: ' : 'MBTI ที่เดาจากดวง: ') + t + ' (' + g[0] + ')'),
+    el('p', 'ตัวตน: ' + g[1] + (b ? ' เสริมด้วย' + B[b][0] + 'ตามความเชื่อกรุ๊ป ' + b : '')),
+    el('p', 'การงาน: ' + g[2]), el('p', 'การเงิน: ' + g[3]), el('p', 'ความรัก: ' + g[4]),
+    el('p', b ? 'ข้อควรระวังรวม: ' + B[b][1] : 'เลือกกรุ๊ปเลือดในแท็บ วันนี้ → ช่วยตัดสินใจ เพื่อรวมในคำทำนาย'),
+    Object.assign(el('p', 'เพื่อความบันเทิง: การเดา MBTI จากราศีและเลขวันเกิดเป็นกติกาที่แอปตั้งเอง ไม่ใช่ผลทดสอบ MBTI ถ้าเคยทำแบบทดสอบ ให้เลือกค่าจริงในแท็บช่วยตัดสินใจ'), { className: 'sub' }));
+}
+$('go').addEventListener('click', render);
+$('mind').addEventListener('change', render);
+document.querySelectorAll('[data-go="sum"], [data-group="1"]').forEach((x) => x.addEventListener('click', render));
+render();
+})();
+</script>
+<script>
+(() => {
+const f = document.getElementById('fB'), m = document.getElementById('mdB');
+const css = getComputedStyle(document.getElementById('gender'));
+['font', 'color', 'backgroundColor', 'border', 'padding'].forEach((k) => { f.style[k] = css[k]; });
+f.value = m.value;
+f.addEventListener('change', () => { m.value = f.value; m.dispatchEvent(new Event('change', { bubbles: true })); });
+m.addEventListener('change', () => { f.value = m.value; });
 })();
 </script>
 </body>
