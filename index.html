@@ -1001,7 +1001,7 @@ function calculate() {
     <p><b>เกิดวัน${me.name}:</b> ${me.trait}<br>สีมงคล${me.color}</p>
     <p><b>ราศี${sign.name}:</b> ${sign.text}</p>` +
     chineseHtml(birth) + [yr, yr + 1].map((y) => `<p><b>ปี ${y + 543}:</b> ${baziRate((y - 4) % 10, (y - 4) % 12, baziAnalyze(bz), bz)}</p>`).join('') + tenYearNow(birth, tm, bz) + `
-    <div id="sumAn"></div><div id="sumCty"></div>
+    <div id="sumAn"></div><div id="sumCty"></div><div id="sumProv"></div>
     <p class="sub">แต่ละตำราคิดคนละวิธี จึงอาจบอกไม่ตรงกัน ใช้เป็นแนวคิด ไม่ใช่คำตัดสิน</p>`;
   $('chart').innerHTML = birthChartHtml(birth, tm, lagna);
   document.dispatchEvent(new Event('sumready'));
@@ -1715,12 +1715,7 @@ function ctyChart(code) {
   const th = code.startsWith('TH'); // ไทยมีเวลา 06:54 น. ประเทศอื่นใช้เที่ยง UTC
   return { y, P: wPlanets(t.getTime() / 86400000 + 2440587.5 + (th ? -0.0046 : 0.5)) };
 }
-function renderCountries() {
-  const box = $('sumCty'), w = window.sumW;
-  if (!box || !w) return;
-  ctyCache = ctyCache || CTY.map(([c, x]) => ({ code: c.slice(0, 2), x, d: c, ...ctyChart(c) }));
-  const by = parseDate($('birth').value).getFullYear();
-  const list = ctyCache.map((c) => {
+function ctyScore(w, by, c) {
     const hits = [];
     const score = {};
     for (const [topic, mine] of Object.entries(CTY_TOPIC)) {
@@ -1737,8 +1732,14 @@ function renderCountries() {
     const gap = (((by - c.y) % 12) + 12) % 12;
     const zod = gap === 4 || gap === 8 ? 1 : gap === 6 ? -1 : 0;
     const total = score['งาน'] + score['เงิน'] + score['ความรัก'] + zod;
-    return { ...c, name: CTY_NAME.of(c.code), score, hits, zod, total };
-  });
+    return { score, hits, zod, total };
+}
+function renderCountries() {
+  const box = $('sumCty'), w = window.sumW;
+  if (!box || !w) return;
+  ctyCache = ctyCache || CTY.map(([c, x]) => ({ code: c.slice(0, 2), x, d: c, ...ctyChart(c) }));
+  const by = parseDate($('birth').value).getFullYear();
+  const list = ctyCache.map((c) => ({ ...c, name: CTY_NAME.of(c.code), ...ctyScore(w, by, c) }));
   const top = (key, dir) => [...list].sort((a, b) => dir * (b[key] ?? b.score[key]) - dir * (a[key] ?? a.score[key])).slice(0, 5)
     .map((c) => `<li>${c.name}${c.x ? ' *' : ''}</li>`).join('');
   const group = (title, key, dir = 1) => `<div class="brief"><p><b>${title}</b></p><ol>${top(key, dir)}</ol></div>`;
@@ -1762,9 +1763,60 @@ function renderCountries() {
     group('หนุนรวมที่สุด', 'total') + group('เด่นเรื่องงาน', 'งาน') + group('เด่นเรื่องเงิน', 'เงิน') + group('เด่นเรื่องความรัก', 'ความรัก') + group('ควรระวัง', 'total', -1) +
     `<div class="form-row"><label for="ctyPick">ดูรายประเทศ</label><select id="ctyPick">${sorted.map((c) => `<option value="${c.code}">${c.name}</option>`).join('')}</select></div><div class="brief" id="ctyOut"></div>` +
     '<p class="sub">เทียบมุมดาวตะวันตกกับปีนักษัตรแบบประมาณ วันกำเนิดส่วนใหญ่มาจากรายการวันเอกราชและวันชาติในวิกิพีเดีย เครื่องหมาย * คือวันที่ยังไม่ได้ตรวจกับแหล่งอ้างอิง ประเทศที่กำเนิดก่อน พ.ศ. 2343 คำนวณคลาดได้มาก ไม่ควรใช้ตัดสินเรื่องย้ายประเทศหรือการเงินเพียงอย่างเดียว</p>';
+  renderProvinces();
   $('ctyPick').value = pick;
   $('ctyPick').onchange = () => show($('ctyPick').value);
   show(pick);
+}
+
+/* ============ ดวงจังหวัด ============ */
+/* [วันที่, ยังไม่ได้ตรวจกับแหล่งอ้างอิง] จังหวัดที่ไม่อยู่ในนี้ให้ผู้ใช้กรอกเอง */
+const PROV_DATE = { 'กรุงเทพ': ['1782-04-21', 0], 'บึงกาฬ': ['2011-03-23', 0], 'สระแก้ว': ['1993-12-01', 0], 'หนองบัวลำภู': ['1993-12-01', 0],
+  'อำนาจเจริญ': ['1993-12-01', 1], 'มุกดาหาร': ['1982-09-27', 1], 'พะเยา': ['1977-08-28', 1], 'ยโสธร': ['1972-03-01', 1],
+  'น่าน': ['1788-04-15', 0], 'ประจวบคีรีขันธ์': ['1992-12-29', 0] };
+/* รู้แค่ปีสร้างหลักเมืองหรือปีตั้งเมือง (ค.ศ.) ใช้เทียบได้แค่ปีนักษัตร */
+const PROV_YEAR = { 'เชียงราย': 1987, 'เชียงใหม่': 1296, 'แพร่': 1992, 'ลำปาง': 1857, 'ขอนแก่น': 2007, 'อุดรธานี': 1959, 'อุบลราชธานี': 1976,
+  'กระบี่': 1872, 'ชุมพร': 1992, 'ตรัง': 1812, 'นครศรีธรรมราช': 1999, 'ปัตตานี': 1951, 'พังงา': 2001, 'พัทลุง': 2020, 'ระนอง': 1990, 'สงขลา': 1842, 'สุราษฎร์ธานี': 1996 };
+const provSaved = () => { try { return JSON.parse(localStorage.getItem('provDates')) || {}; } catch (e) { return {}; } };
+let provMine = provSaved(), provPick = '';
+function renderProvinces() {
+  const box = $('sumProv'), w = window.sumW;
+  if (!box || !w) return;
+  const by = parseDate($('birth').value).getFullYear();
+  const names = [...$('birthPlace').options].map((o) => o.textContent.replace(/ฯ$/, '').trim()).sort((a, b) => a.localeCompare(b, 'th'));
+  const list = names.map((name) => {
+    const own = provMine[name], fixed = PROV_DATE[name.startsWith('กรุงเทพ') ? 'กรุงเทพ' : name];
+    const date = own || (fixed && fixed[0]);
+    if (!date) {
+      const y = PROV_YEAR[name];
+      return y ? { name, year: y, gap: (((by - y) % 12) + 12) % 12 } : { name };
+    }
+    const [y, m, d] = date.split('-').map(Number), t = new Date(0);
+    t.setUTCFullYear(y, m - 1, d);
+    const at = date === '1782-04-21' ? -0.0046 : 5 / 24; // กรุงเทพฯ 06:54 น. จังหวัดอื่นใช้เที่ยงวัน
+    const c = { y, P: wPlanets(t.getTime() / 86400000 + 2440587.5 + at) };
+    return { name, date, mark: !own && fixed[1] ? ' *' : '', ...ctyScore(w, by, c) };
+  });
+  const have = list.filter((c) => c.date).sort((a, b) => b.total - a.total);
+  const word = (v) => (v > 0.5 ? 'ส่งเสริม' : v < -0.5 ? 'ต้องระวัง' : 'กลาง ๆ');
+  const zodWord = (g) => (g === 4 || g === 8 ? 'ถูกโฉลก' : g === 6 ? 'ชง' : 'กลาง ๆ');
+  const yearOnly = list.filter((c) => c.year).map((c) => `<li>${c.name} (พ.ศ. ${c.year + 543}): ${zodWord(c.gap)}</li>`).join('');
+  provPick = provPick || names[0];
+  const cur = list.find((c) => c.name === provPick) || list[0];
+  box.innerHTML = `<h2>ดวงคุณกับดวงจังหวัด ${list.length} จังหวัด</h2><div class="brief"><p><b>จังหวัดที่มีวันแล้ว ${have.length} แห่ง เรียงตามแรงหนุน</b></p>` +
+    have.map((c, n) => `<p><b>${n + 1}. ${c.name}${c.mark}</b><br>${Object.entries(c.score).map(([k, v]) => `${k} ${word(v)}`).join(' · ')}</p>`).join('') + '</div>' +
+    `<details><summary>จังหวัดที่รู้แค่ปี เทียบเฉพาะนักษัตร</summary><ul>${yearOnly}</ul></details>` +
+    `<div class="form-row"><label for="provPick">จังหวัด</label><select id="provPick">${list.map((c) => `<option value="${c.name}">${c.name}${c.date ? '' : c.year ? ' (รู้แค่ปี)' : ' (ยังไม่มีวัน)'}</option>`).join('')}</select></div>` +
+    `<div class="form-row"><label for="provDate">วันก่อตั้งหรือฤกษ์หลักเมือง (กรอกหรือแก้ได้ ปี ค.ศ.)</label><input id="provDate" type="date" value="${cur.date || ''}"></div>` +
+    '<p class="sub">เครื่องหมาย * คือวันที่ยังไม่ได้ตรวจกับแหล่งอ้างอิง วันที่คุณกรอกเก็บในเบราว์เซอร์นี้เท่านั้น</p>';
+  $('provPick').value = cur.name;
+  $('provPick').onchange = () => { provPick = $('provPick').value; renderProvinces(); };
+  $('provDate').onchange = () => {
+    const v = $('provDate').value;
+    if (v) provMine[provPick] = v; else delete provMine[provPick];
+    try { localStorage.setItem('provDates', JSON.stringify(provMine)); } catch (e) { /* เก็บไม่ได้ก็ใช้ต่อได้ */ }
+    renderProvinces();
+  };
 }
 
 function renderWest() {
