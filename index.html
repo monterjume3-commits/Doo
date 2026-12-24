@@ -199,13 +199,14 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
     <details id="sky"><summary>ท้องฟ้าและธรรมชาติ (ดูได้โดยไม่ต้องใส่วันเกิด)</summary>
       <div class="form-row"><label for="skyWhen">วันและเวลา (เวลาไทย)</label><input id="skyWhen" type="datetime-local"></div>
       <div class="form-row"><label for="skyPlace">จังหวัด</label><select id="skyPlace"></select></div>
-      <div id="skyMoon"></div>
-      <h2>ฤดูกาล</h2><div id="skySeason"></div>
-      <h2>ฝน แดด หมอก</h2><div id="skyWx" aria-live="polite"></div>
-      <h2>น้ำขึ้นน้ำลง</h2>
+      <div id="skyNow" aria-live="polite"></div>
+      <details open><summary>ฝน ลม ความกดอากาศ</summary><div id="skyWx" aria-live="polite"></div></details>
+      <details><summary>น้ำขึ้นน้ำลง</summary>
       <div class="form-row"><label for="skySea">จุดชายทะเล</label><select id="skySea"></select></div>
       <div id="skyTide" aria-live="polite"></div>
-      <h2>แผนที่ดวงดาว</h2>
+      </details>
+      <details><summary>ดวงจันทร์และฤดูกาล</summary><div id="skyMoon"></div><div id="skySeason"></div></details>
+      <details><summary>แผนที่ดาว</summary>
       <button type="button" id="skyShow" aria-expanded="false" aria-controls="skyBox">แสดงแผนที่ดาว</button>
       <div id="skyBox" hidden>
       <p><button type="button" id="skyCp" aria-pressed="false">เปิดเข็มทิศ</button></p>
@@ -214,6 +215,7 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
       <p class="sub">ขอบวงกลมคือขอบฟ้า จุดกลางคือเหนือหัว หันหน้าไปทิศใด ให้ดูขอบล่างของแผนที่</p>
       <div id="skyList"></div>
       </div>
+    </details>
     </details>
   </section>
 
@@ -1045,7 +1047,7 @@ function calculate() {
     (lagna ? `<p><b>ลัคนาราศี${lagna.name}</b> (ภาพที่คนอื่นเห็น)</p><p>${SIGNS.find((s) => s.name === lagna.name).text}</p>` : '<p class="sub">ใส่เวลาเกิดเพื่อดูลัคนา</p>');
   $('nSum').innerHTML += baziChartHtml(birth, tm) + '<details><summary>แต่ละเสาและธาตุหมายถึงอะไร</summary>' + baziMoreHtml(birth, tm) + '</details><details><summary>ดูรายละเอียดแบบตำรา</summary>' + baziExtraHtml(bazi(birth, tm)) + '</details>';
   const yr = bazi(new Date(), '').year, bz = bazi(birth, tm);
-  $('allSum').innerHTML = '<button type="button" id="toChart">ดูข้างขึ้นข้างแรมและผังดวงเกิด</button>' + '<div id="sumBest" style="margin-top:1rem"></div><details><summary>รายละเอียดแต่ละตำรา</summary>' + baziSumHtml(birth, tm) + `<h2>ตำราอื่นว่าอย่างไร</h2>
+  $('allSum').innerHTML = '<div id="sumBest" style="margin-top:1rem"></div><details><summary>รายละเอียดแต่ละตำรา</summary>' + baziSumHtml(birth, tm) + `<h2>ตำราอื่นว่าอย่างไร</h2>
     <p><b>เกิดวัน${me.name}:</b> ${me.trait}<br>สีมงคล${me.color}</p>
     <p><b>ราศี${sign.name}:</b> ${sign.text}</p>` +
     chineseHtml(birth) + [yr, yr + 1].map((y) => `<p><b>ปี ${y + 543}:</b> ${baziRate((y - 4) % 10, (y - 4) % 12, baziAnalyze(bz), bz)}</p>`).join('') + tenYearNow(birth, tm, bz) + `
@@ -1100,7 +1102,6 @@ function showTab(name) {
 }
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.go)));
 showTab('sum');
-$('allSum').addEventListener('click', (ev) => { if (ev.target.id === 'toChart') { showTab('natal'); $('chart').scrollIntoView(); } });
 $('bY').addEventListener('input', syncNightRow); // กันปุ่มเลื่อนหนีตอนกด
 $('other').addEventListener('change', () => {
   const v = $('other').value;
@@ -2239,6 +2240,7 @@ function skyMoonSeason() {
     <p>พระอาทิตย์ขึ้น ${skyClock(sun.rise)} · ตก ${skyClock(sun.set)}<br>ดวงจันทร์ขึ้น ${skyClock(moon.rise)} · ตก ${skyClock(moon.set)}<br>ดวงจันทร์อยู่สูงสุด ${skyClock(moon.top)}</p>
     <p class="sub">คำนวณโดยประมาณ ค่ำอาจต่างจากปฏิทินไทย 1–2 วัน</p>`;
   const md = month * 100 + day;
+  skyInfo = { spring: Math.min(e % 180, 180 - (e % 180)) < 36, lit: (1 - cosD(e)) / 2, rainy: md >= 515 && md < 1015 };
   const [name, note] = md >= 215 && md < 515 ? ['ฤดูร้อน', 'ดื่มน้ำบ่อย เลี่ยงแดดจัดช่วงเที่ยงถึงบ่าย'] : md >= 515 && md < 1015 ? ['ฤดูฝน', 'พกร่ม ระวังน้ำท่วมขังและยุง'] : ['ฤดูหนาว', 'เช้าอาจมีหมอก ขับรถเปิดไฟและลดความเร็ว'];
   $('skySeason').innerHTML = `<p><b>${name}</b>: ${note}</p><p class="sub">แบ่งตามช่วงโดยประมาณของประเทศไทย ภาคใต้มีฝนต่างจากนี้</p>`;
   const spring = Math.min(e % 180, 180 - (e % 180)) < 36;
@@ -2246,18 +2248,38 @@ function skyMoonSeason() {
 }
 
 const WX = (c) => (c === 0 ? '☀️ แดดออก' : c <= 2 ? '🌤️ แดดสลับเมฆ' : c === 3 ? '☁️ เมฆมาก' : c === 45 || c === 48 ? '🌫️ หมอก' : c >= 95 ? '⛈️ ฝนฟ้าคะนอง' : c >= 51 ? '🌧️ ฝน' : 'ไม่ทราบ');
-let wxRun = 0, tideRun = 0;
+let wxRun = 0, tideRun = 0, skyInfo = {};
 async function getJson(url) { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); }
 const offline = 'โหลดข้อมูลไม่ได้ ตรวจอินเทอร์เน็ต หรือเลือกวันที่ใกล้วันนี้ (พยากรณ์ล่วงหน้าได้จำกัด)';
+/* สรุปรวม: กฎอย่างง่ายจากพยากรณ์ 6 ชั่วโมงถัดไป (ไม่ข้ามวัน) */
+function skyForecast(h, hour, before) {
+  const max = (k) => Math.max(0, ...h[k].slice(hour, hour + 6).filter((x) => x !== null));
+  const rain = max('precipitation_probability'), gust = max('wind_gusts_10m');
+  const now = h.pressure_msl[hour], diff = now === null || before === null || before === undefined ? null : now - before;
+  const falling = diff !== null && diff <= -2, wet = rain >= 60;
+  const tips = [];
+  tips.push(wet ? 'พกร่ม เลี่ยงตากผ้ากลางแจ้ง' : rain >= 30 ? 'อาจมีฝน พกร่มไว้' : 'เหมาะกับงานกลางแจ้ง');
+  if (falling && rain >= 30) tips.push('ความกดอากาศลดลงและมีโอกาสฝน ให้ติดตามประกาศกรมอุตุฯ');
+  if (gust >= 40) tips.push('ลมกระโชกแรง ระวังป้าย ต้นไม้ และการออกเรือ');
+  if (wet && skyInfo.spring) tips.push('ฝนตรงกับช่วงน้ำเกิด พื้นที่ริมทะเลหรือปากแม่น้ำอาจระบายน้ำช้า');
+  if (h.visibility[hour] !== null && h.visibility[hour] < 1000) tips.push('หมอกหนา ขับช้าและเปิดไฟ');
+  tips.push(h.weather_code[hour] <= 1 && skyInfo.lit < 0.35 ? 'ถ้าเป็นกลางคืน ฟ้าเหมาะดูดาว' : h.weather_code[hour] >= 3 ? 'เมฆมาก ดูดาวยาก' : 'ดูดาวได้พอประมาณ');
+  const trend = diff === null ? 'ไม่ทราบ' : falling ? 'ลดลง' : diff >= 2 ? 'สูงขึ้น' : 'ทรงตัว';
+  $('skyNow').innerHTML = `<div class="brief"><p><b>${WX(h.weather_code[hour])} · โอกาสฝนสูงสุด ${Math.round(rain)}%</b></p><p>ลมกระโชกสูงสุด ${Math.round(gust)} กม./ชม. · ความกดอากาศ${trend}จากเมื่อวาน</p><ul>${tips.map((t) => `<li>${t}</li>`).join('')}</ul></div><p class="sub">สรุปจาก 6 ชั่วโมงถัดไปในวันเดียวกัน ด้วยกฎอย่างง่าย ไม่ใช่ประกาศเตือนภัย</p>`;
+}
 async function skyWeather() {
   const run = ++wxRun, { date } = skyInput(), [, lat, lon] = PLACES[$('skyPlace').value], hour = Number($('skyWhen').value.slice(11, 13));
   $('skyWx').textContent = 'กำลังโหลด…';
+  $('skyNow').innerHTML = '';
   try {
-    const j = await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=weather_code,temperature_2m,precipitation_probability,visibility&timezone=Asia%2FBangkok&start_date=${date}&end_date=${date}`);
+    const j = await getJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=weather_code,temperature_2m,precipitation_probability,visibility,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=Asia%2FBangkok&start_date=${new Date(Date.parse(date) - 86400000).toISOString().slice(0, 10)}&end_date=${date}`);
     if (run !== wxRun) return;
+    const before = j.hourly.pressure_msl[hour];
+    Object.keys(j.hourly).forEach((k) => { j.hourly[k] = j.hourly[k].slice(24); });
     const h = j.hourly, v = (k, i) => (h[k][i] === null ? '–' : Math.round(h[k][i]));
-    const row = (i) => `<li>${String(i).padStart(2, '0')}:00 น. ${WX(h.weather_code[i])} · ${v('temperature_2m', i)}°C · โอกาสฝน ${v('precipitation_probability', i)}%${h.visibility[i] !== null && h.visibility[i] < 1000 ? ' · ทัศนวิสัยต่ำกว่า 1 กม.' : ''}</li>`;
+    const row = (i) => `<li>${String(i).padStart(2, '0')}:00 น. ${WX(h.weather_code[i])} · ${v('temperature_2m', i)}°C · โอกาสฝน ${v('precipitation_probability', i)}%${h.visibility[i] !== null && h.visibility[i] < 1000 ? ' · ทัศนวิสัยต่ำกว่า 1 กม.' : ''}<br>ความกดอากาศ ${v('pressure_msl', i)} hPa · ลม ${v('wind_speed_10m', i)} กม./ชม.${h.wind_direction_10m[i] === null ? '' : ` จากทิศ${dirOf(h.wind_direction_10m[i])}`} · ลมกระโชก ${v('wind_gusts_10m', i)} กม./ชม.</li>`;
     if (h.weather_code[hour] === null) throw new Error('empty');
+    skyForecast(h, hour, before);
     $('skyWx').innerHTML = `<ul>${row(hour)}</ul><details><summary>ทุก 3 ชั่วโมง</summary><ul>${[0, 3, 6, 9, 12, 15, 18, 21].map(row).join('')}</ul></details><p class="sub">พยากรณ์จาก <a href="https://open-meteo.com/" style="color:var(--gold)">Open-Meteo</a> เตือนภัยให้ยึดกรมอุตุนิยมวิทยา</p>`;
   } catch (e) { if (run === wxRun) $('skyWx').textContent = offline; }
 }
