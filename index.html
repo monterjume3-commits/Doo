@@ -156,6 +156,8 @@ legend{font-weight:600;color:var(--gold);padding:0}
 .hc p{display:none;margin:0 0 .5rem 1.8rem;color:var(--gold)}
 .hc:has(input:checked) p{display:block}
 input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px solid var(--gold-dim);padding:.6rem .7rem;width:100%;max-width:260px}
+.tabs .subtabs[hidden]{display:none}
+.tabs>button{flex:1 0 18%;font-size:.8rem}
 </style>
 </head>
 <body>
@@ -195,48 +197,24 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
     <p class="err" id="err" role="alert" hidden>กรุณาใส่วันเกิดให้ครบและถูกต้อง (ปี พ.ศ. หรือ ค.ศ.)</p>
   </section>
 
-  <section class="panel">
-    <details id="sky"><summary>ท้องฟ้าและธรรมชาติ (ดูได้โดยไม่ต้องใส่วันเกิด)</summary>
-      <div class="form-row"><label for="skyWhen">วันและเวลา (เวลาไทย)</label><input id="skyWhen" type="datetime-local"></div>
-      <div class="form-row"><label for="skyPlace">จังหวัด</label><select id="skyPlace"></select></div>
-      <div id="skyNow" aria-live="polite"></div>
-      <details open><summary>ฝน ลม ความกดอากาศ</summary><div id="skyWx" aria-live="polite"></div></details>
-      <details><summary>น้ำขึ้นน้ำลง</summary>
-      <div class="form-row"><label for="skySea">จุดชายทะเล</label><select id="skySea"></select></div>
-      <div id="skyTide" aria-live="polite"></div>
-      </details>
-      <details><summary>ดวงจันทร์และฤดูกาล</summary><div id="skyMoon"></div><div id="skySeason"></div></details>
-      <details><summary>แผนที่ดาว</summary>
-      <button type="button" id="skyShow" aria-expanded="false" aria-controls="skyBox">แสดงแผนที่ดาว</button>
-      <div id="skyBox" hidden>
-      <p><button type="button" id="skyCp" aria-pressed="false">เปิดเข็มทิศ</button></p>
-      <p class="sub" id="skyDir" aria-live="polite"></p>
-      <svg id="skyMap" viewBox="-12 0 364 340" style="width:100%;max-width:440px;display:block;margin:auto" role="img" aria-label="แผนที่ดวงดาว"></svg>
-      <p class="sub">ขอบวงกลมคือขอบฟ้า จุดกลางคือเหนือหัว หันหน้าไปทิศใด ให้ดูขอบล่างของแผนที่</p>
-      <div id="skyList"></div>
-      </div>
-    </details>
-    </details>
-  </section>
+  
 
   <div id="result" hidden>
     <nav class="tabs" aria-label="หมวด">
-      <button type="button" data-go="sum">สรุป</button>
-      <button type="button" data-go="natal">ดวงเกิด</button>
-      <button type="button" data-go="fs">ฮวงจุ้ย</button>
-      <button type="button" data-go="pair">ดวงคู่</button>
-      <button type="button" data-go="west">ตะวันตก</button>
-      <button type="button" data-go="mx">เมทริกซ์</button>
-      <button type="button" data-go="tarot">ทาโรต์</button>
-      <div class="subtabs" role="group" aria-label="เมนูย่อยสรุป">
-        <button type="button" data-go="sum">ภาพรวม</button>
-        <button type="button" data-go="today">วันนี้</button>
-        <button type="button" data-go="plan">ฤกษ์และอาชีพ</button>
-        <button type="button" data-go="rich">เก่ง-รวย</button>
-        <button type="button" data-go="city">ดวงเมือง</button>
-      </div>
-    </nav>
+<button type="button" data-group="0">วันนี้</button>
+<button type="button" data-group="1">ดวงของฉัน</button>
+<button type="button" data-group="4">ดวงคู่</button>
+<button type="button" data-group="2">บ้านและฤกษ์</button>
+<button type="button" data-group="3">เสี่ยงทาย</button>
+<div class="subtabs" data-sub="0" role="group" aria-label="วันนี้"><button type="button" data-go="today">ดวงวันนี้</button><button type="button" data-go="sky">อากาศ</button><button type="button" data-go="city">ดวงเมือง</button></div>
+<div class="subtabs" data-sub="1" role="group" aria-label="ดวงของฉัน"><button type="button" data-go="sum">ภาพรวม</button><button type="button" data-go="natal">ดวงเกิด</button><button type="button" data-go="west">ตะวันตก</button><button type="button" data-go="mx">เมทริกซ์</button></div>
+<div class="subtabs" data-sub="2" role="group" aria-label="บ้านและฤกษ์"><button type="button" data-go="fs">ฮวงจุ้ย</button><button type="button" data-go="plan">ฤกษ์และอาชีพ</button></div>
+<div class="subtabs" data-sub="3" role="group" aria-label="เสี่ยงทาย"><button type="button" data-go="tarot">ทาโรต์</button><button type="button" data-go="more">ตำราเสริม</button></div>
+<div class="subtabs" data-sub="4" role="group" aria-label="ดวงคู่"><button type="button" data-go="pair">ดวงคู่</button></div>
+</nav>
     <div class="panel" data-tab="sum" id="allSum"></div>
+<div class="panel" data-tab="sum" id="rich"></div>
+<section class="panel" data-tab="sum" id="warn"><h2>คำเตือนรวม</h2><p class="sub">กรอกวันเกิดเพื่อดู</p></section>
     <div class="panel" data-tab="city"><div id="sumCty"></div><div id="sumProv"></div></div>
     <div class="panel" data-tab="natal" id="chart"></div>
     <div class="panel" data-tab="natal" id="nSum"></div>
@@ -359,8 +337,7 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
       </table>
       </details>
     </section>
-    <div class="panel" data-tab="rich" id="rich"></div>
-    <section class="panel" data-tab="fs" aria-labelledby="fs-h">
+        <section class="panel" data-tab="fs" aria-labelledby="fs-h">
       <h2 id="fs-h">ฮวงจุ้ยส่วนตัว</h2>
       <div class="form-row"><label for="door">ประตูหน้าบ้านหันออกทิศไหน (ยืนในบ้านแล้วหันออก ใช้เข็มทิศมือถือ)</label><select id="door"></select></div>
       <h2>เข็มทิศ</h2>
@@ -400,7 +377,7 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
     </section>
     
   </div>
-<section class="panel" id="more"><h2>ตำราเสริม</h2>
+<section class="panel" id="more" data-tab="more"><h2>ตำราเสริม</h2>
 <details><summary>ยามอุบากอง</summary><p><input id="ubT" class="mx" type="datetime-local"></p><div id="ubOut" aria-live="polite"></div></details>
 <details><summary>ชื่อตามทักษา</summary><p><select id="mxDay"></select></p><p><input id="mxName" class="mx" placeholder="ชื่อ"></p><div id="mxNameOut" aria-live="polite"></div></details>
 <details><summary>เลขศาสตร์ (ชื่อ เบอร์ ทะเบียน)</summary><p><input id="mxNum" class="mx" placeholder="พิมพ์ชื่อหรือตัวเลข"></p><p id="mxNumOut" aria-live="polite"></p></details>
@@ -409,6 +386,29 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
 <details><summary>เซียมซี</summary><button type="button" id="mxS">เขย่าเซียมซี</button><p id="mxSOut" aria-live="polite"></p></details>
 <details><summary>ทำนายฝัน</summary><p><input id="mxDream" class="mx" placeholder="ฝันเห็นอะไร เช่น งู"></p><ul id="mxDreamOut"></ul></details>
 <p class="sub">เป็นความเชื่อและฉบับย่อ คำเซียมซีแต่งขึ้นใหม่สำหรับแอปนี้</p></section>
+<section class="panel" data-tab="sky" hidden>
+    <details id="sky"><summary>ท้องฟ้าและธรรมชาติ (ดูได้โดยไม่ต้องใส่วันเกิด)</summary>
+      <div class="form-row"><label for="skyWhen">วันและเวลา (เวลาไทย)</label><input id="skyWhen" type="datetime-local"></div>
+      <div class="form-row"><label for="skyPlace">จังหวัด</label><select id="skyPlace"></select></div>
+      <div id="skyNow" aria-live="polite"></div>
+      <details open><summary>ฝน ลม ความกดอากาศ</summary><div id="skyWx" aria-live="polite"></div></details>
+      <details><summary>น้ำขึ้นน้ำลง</summary>
+      <div class="form-row"><label for="skySea">จุดชายทะเล</label><select id="skySea"></select></div>
+      <div id="skyTide" aria-live="polite"></div>
+      </details>
+      <details><summary>ดวงจันทร์และฤดูกาล</summary><div id="skyMoon"></div><div id="skySeason"></div></details>
+      <details><summary>แผนที่ดาว</summary>
+      <button type="button" id="skyShow" aria-expanded="false" aria-controls="skyBox">แสดงแผนที่ดาว</button>
+      <div id="skyBox" hidden>
+      <p><button type="button" id="skyCp" aria-pressed="false">เปิดเข็มทิศ</button></p>
+      <p class="sub" id="skyDir" aria-live="polite"></p>
+      <svg id="skyMap" viewBox="-12 0 364 340" style="width:100%;max-width:440px;display:block;margin:auto" role="img" aria-label="แผนที่ดวงดาว"></svg>
+      <p class="sub">ขอบวงกลมคือขอบฟ้า จุดกลางคือเหนือหัว หันหน้าไปทิศใด ให้ดูขอบล่างของแผนที่</p>
+      <div id="skyList"></div>
+      </div>
+    </details>
+    </details>
+  </section>
 </main>
 
 <footer>
@@ -1094,13 +1094,15 @@ $('bM').innerHTML = opt('', 'เดือน') + Array.from({ length: 12 }, (_, 
 }));
 
 function showTab(name) {
-  document.querySelectorAll('[data-tab]').forEach((s) => { s.hidden = s.dataset.tab !== name; });
-  const inSum = !!document.querySelector(`.subtabs [data-go="${name}"]`);
-  document.querySelector('.subtabs').hidden = !inSum;
-  document.querySelectorAll('[data-go]').forEach((b) => b.setAttribute('aria-pressed',
-    String(b.dataset.go === name || (inSum && b.dataset.go === 'sum' && !b.closest('.subtabs')))));
-}
-document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.go)));
+      const sub = document.querySelector(`.subtabs [data-go="${name}"]`).parentElement;
+      document.querySelectorAll('[data-tab]').forEach((x) => { x.hidden = x.dataset.tab !== name; });
+      document.querySelectorAll('.subtabs').forEach((x) => { x.hidden = x !== sub || x.children.length < 2; });
+      document.querySelectorAll('[data-group]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.group === sub.dataset.sub)));
+      document.querySelectorAll('[data-go]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.go === name)));
+      if (name === 'sky') document.getElementById('sky').open = true;
+    }
+    document.querySelectorAll('[data-go]').forEach((x) => x.addEventListener('click', () => showTab(x.dataset.go)));
+    document.querySelectorAll('[data-group]').forEach((x) => x.addEventListener('click', () => showTab(document.querySelector(`[data-sub="${x.dataset.group}"] [data-go]`).dataset.go)));
 showTab('sum');
 $('bY').addEventListener('input', syncNightRow); // กันปุ่มเลื่อนหนีตอนกด
 $('other').addEventListener('change', () => {
@@ -1283,7 +1285,27 @@ function renderPro(birth, hour) {
       [['งาน', 10], ['เงิน', 2], ['ลาภ', 11], ['รัก', 7]].map(([n, h]) => `<p>${n}: ${houseInfo(h)}</p>`).join('') +
       '<ol class="why">' + HOUSES.map((h, i) => `<li>${h} (${ZOD[(lagna.i + i) % 12]}): ${natal.map((s, k) => (houseOf(s) === i + 1 ? pname(k) : null)).filter(Boolean).join(' ') || '–'}</li>`).join('') + '</ol>';
   }
+  renderWarn(birth, list, cur);
   renderTest();
+}
+
+function renderWarn(birth, list, cur) {
+  const b = new Date(birth), now = new Date();
+  const by = b.getFullYear(), y = now.getFullYear(), rows = [];
+  const age = y - by - (now < new Date(y, b.getMonth(), b.getDate()) ? 1 : 0);
+  rows.push(['เบญจเพส (อายุ 25)', age === 25 ? 'ปีนี้อยู่ในวัยเบญจเพส' : age < 25 ? `อีกประมาณ ${25 - age} ปี` : 'ผ่านมาแล้ว']);
+  const born = b.getMonth() === 0 ? by - 1 : by;
+  const gap = (6 - ((y - born) % 12) + 12) % 12;
+  rows.push(['ปีชง (ตรงข้ามปีเกิด)', gap ? `รอบถัดไปราว พ.ศ. ${y + gap + 543}` : 'ปีนี้เป็นปีชง']);
+  const next = list.find((p) => p.start > cur.start && slotOf(p.k).score === 1);
+  rows.push(['ดาวเสวยอายุ', slotOf(cur.k).score === 1 ? `ช่วงนี้ควรระวัง (ถึง ${monthYear(cur.end)})` : next ? `ช่วงควรระวังถัดไป ${monthYear(next.start)} – ${monthYear(next.end)}` : 'ช่วงนี้ไม่อยู่ในช่วงต้องระวัง']);
+  [['อริ: ศัตรู อุปสรรค โรคภัย', 6], ['มรณะ: การเปลี่ยนแปลงใหญ่', 8], ['วินาศ: สูญเสีย เรื่องซ่อนเร้น', 12]].forEach(([n, h]) => {
+    const inIt = lagna ? natal.map((x, k) => (houseOf(x) === h ? pname(k) : null)).filter(Boolean) : null;
+    rows.push([n, inIt === null ? 'ใส่เวลาเกิดเพื่อดู' : inIt.length ? `มีดาว ${inIt.join(' ')} ในเรือนนี้` : 'ไม่มีดาวในเรือนนี้']);
+  });
+  const kua = myKua();
+  if (kua) rows.push(['ทิศควรเลี่ยง', KUA[kua].slice(4).map((d) => DIRS[d]).join(', ')]);
+  $('warn').innerHTML = `<h2>คำเตือนรวม</h2><ul>${rows.map(([a, t]) => `<li><b>${a}</b>: ${t}</li>`).join('')}</ul><p><b>วิธีรับมือ:</b> มีสติ ขับขี่ระวัง ตรวจสุขภาพ อ่านสัญญาก่อนเซ็น เลี่ยงการทะเลาะ ทำบุญเพื่อความสบายใจได้</p><p class="sub">เป็นความเชื่อไว้เตือนใจ ไม่ได้บอกว่าจะเกิดเรื่องร้ายแน่นอน</p>`;
 }
 
 /* ============ ทดสอบน้ำหนักย้อนหลังกับเหตุการณ์จริง ============ */
