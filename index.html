@@ -158,6 +158,21 @@ legend{font-weight:600;color:var(--gold);padding:0}
 input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px solid var(--gold-dim);padding:.6rem .7rem;width:100%;max-width:260px}
 .tabs .subtabs[hidden]{display:none}
 .tabs>button{flex:1 0 18%;font-size:.8rem}
+
+/* ปรับหน้าตา: ปุ่ม ช่องกรอก และเข็มทิศ */
+button,select,input:not([type=checkbox]):not([type=hidden]),.panel{border-radius:10px}
+button{min-height:48px;line-height:1.4;margin:.25rem .25rem .25rem 0}
+.tabs button,.tabs .subtabs button{margin:0}
+button:disabled{background:transparent;color:var(--muted);border:1px dashed var(--gold-dim);cursor:default}
+#cpStart,#cpDoor{display:block;width:100%;margin:.6rem 0}
+#cpBox svg{background:var(--lacquer);border-radius:50%;padding:8px}
+#cpMsg{border-left:3px solid var(--gold);background:var(--lacquer);border-radius:8px;padding:.6rem .8rem;font-size:.9rem;margin:.6rem 0}
+.cp-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cp-checks button{margin:0;padding:.6rem .4rem;background:transparent;color:var(--gold)}
+.cp-checks button:hover{background:var(--lacquer)}
+#door{width:100%;max-width:100%}
+.done{display:none!important}
+#who p{margin:.15rem 0}
 </style>
 </head>
 <body>
@@ -193,7 +208,15 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
       <label for="gender">เพศกำเนิด (ใช้คำนวณวัยจร)</label>
       <select id="gender"><option value="">ไม่ระบุ</option><option value="m">ชาย</option><option value="f">หญิง</option></select>
     </div>
-<div class="form-row"><label for="fB">กรุ๊ปเลือด</label><select id="fB" style="max-width:260px"><option value="">ไม่ทราบ</option><option>A</option><option>B</option><option>O</option><option>AB</option></select></div>
+<div id="mind">
+<div class="form-row"><label for="mdB">กรุ๊ปเลือด</label><select id="mdB"><option value="">ไม่ทราบ</option><option>A</option><option>B</option><option>O</option><option>AB</option></select></div>
+<h2>ช่วยตัดสินใจ: บุคลิก 16 แบบ + กรุ๊ปเลือด</h2>
+<p class="sub">บุคลิก 16 แบบ และกรุ๊ปเลือดใช้ชวนคิด ยังไม่มีหลักฐานว่าทำนายผลการตัดสินใจได้</p>
+<div class="form-row"><label for="mdQ">เรื่องที่กำลังตัดสินใจ</label><input id="mdQ" type="text" style="font:inherit;padding:.5rem"></div>
+<div class="form-row"><label for="mdT">บุคลิก 16 แบบ</label><select id="mdT"><option value="">ไม่ทราบ</option></select></div>
+<div class="night" id="mdC"></div>
+<div class="brief" id="mdR" aria-live="polite"></div>
+</div>
     <button id="go" type="button">ดูดวง</button>
     <p class="err" id="err" role="alert" hidden>กรุณาใส่วันเกิดให้ครบและถูกต้อง (ปี พ.ศ. หรือ ค.ศ.)</p>
   </section>
@@ -207,7 +230,7 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
 <button type="button" data-group="4">ดวงคู่</button>
 <button type="button" data-group="2">บ้านและฤกษ์</button>
 <button type="button" data-group="3">เสี่ยงทาย</button>
-<div class="subtabs" data-sub="0" role="group" aria-label="วันนี้"><button type="button" data-go="today">ดวงวันนี้</button><button type="button" data-go="sky">อากาศ</button><button type="button" data-go="city">ดวงเมือง</button><button type="button" data-go="mind">ช่วยตัดสินใจ</button></div>
+<div class="subtabs" data-sub="0" role="group" aria-label="วันนี้"><button type="button" data-go="today">ดวงวันนี้</button><button type="button" data-go="sky">อากาศ</button><button type="button" data-go="city">ดวงเมือง</button></div>
 <div class="subtabs" data-sub="1" role="group" aria-label="ดวงของฉัน"><button type="button" data-go="sum">ภาพรวม</button><button type="button" data-go="natal">ดวงเกิด</button><button type="button" data-go="west">ตะวันตก</button><button type="button" data-go="mx">เมทริกซ์</button></div>
 <div class="subtabs" data-sub="2" role="group" aria-label="บ้านและฤกษ์"><button type="button" data-go="fs">ฮวงจุ้ย</button><button type="button" data-go="plan">ฤกษ์และอาชีพ</button></div>
 <div class="subtabs" data-sub="3" role="group" aria-label="เสี่ยงทาย"><button type="button" data-go="tarot">ทาโรต์</button><button type="button" data-go="more">ตำราเสริม</button></div>
@@ -343,15 +366,15 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
       <h2 id="fs-h">ฮวงจุ้ยส่วนตัว</h2>
       <div class="form-row"><label for="door">ประตูหน้าบ้านหันออกทิศไหน (ยืนในบ้านแล้วหันออก ใช้เข็มทิศมือถือ)</label><select id="door"></select></div>
       <h2>เข็มทิศ</h2>
-      <button type="button" id="cpStart" aria-expanded="false" aria-controls="cpBox">เปิดเข็มทิศ</button>
-      <div id="cpBox" hidden>
+      <button type="button" id="cpStart">เริ่มอ่านทิศ</button>
+      <div id="cpBox">
       <svg id="cpSvg" viewBox="0 0 200 210" style="width:100%;max-width:280px;display:block;margin:.6rem auto" role="img" aria-label="หน้าปัดเข็มทิศ"></svg>
       <p class="slot-name" id="cpOut" style="text-align:center;font-size:1.4rem">–</p>
       <p class="sub" id="cpMsg" aria-live="polite">ถือมือถือแนวราบ ให้หัวเครื่องชี้ไปทางที่อยากวัด อยู่ห่างโลหะและเครื่องใช้ไฟฟ้า</p>
       <button type="button" id="cpDoor" disabled>ใช้ทิศนี้เป็นทิศประตูบ้าน</button>
           <p class="sub">ตรวจอัตโนมัติ: หันหัวมือถือไปทางเดียวกับหัวเตียง หรือทางที่คุณหันหน้าตอนนั่งโต๊ะ แล้วกดปุ่ม</p>
-          <button type="button" class="cpCheck" data-what="หัวเตียง">ตรวจทิศหัวเตียง</button>
-          <button type="button" class="cpCheck" data-what="หน้าโต๊ะทำงาน">ตรวจทิศโต๊ะทำงาน</button>
+          <div class="cp-checks"><button type="button" class="cpCheck" data-what="หัวเตียง">ตรวจทิศหัวเตียง</button>
+          <button type="button" class="cpCheck" data-what="หน้าโต๊ะทำงาน">ตรวจทิศโต๊ะทำงาน</button></div>
           <div id="cpRes" aria-live="polite"></div>
       </div>
       <div id="fs"></div>
@@ -388,15 +411,7 @@ input.mx{font:inherit;color:var(--paper);background:var(--lacquer);border:1px so
 <details><summary>เซียมซี</summary><button type="button" id="mxS">เขย่าเซียมซี</button><p id="mxSOut" aria-live="polite"></p></details>
 <details><summary>ทำนายฝัน</summary><p><input id="mxDream" class="mx" placeholder="ฝันเห็นอะไร เช่น งู"></p><ul id="mxDreamOut"></ul></details>
 <p class="sub">เป็นความเชื่อและฉบับย่อ คำเซียมซีแต่งขึ้นใหม่สำหรับแอปนี้</p></section>
-<section class="panel" data-tab="mind" id="mind" hidden>
-<h2>ช่วยตัดสินใจ: บุคลิก 16 แบบ + กรุ๊ปเลือด</h2>
-<p class="sub">บุคลิก 16 แบบ และกรุ๊ปเลือดใช้ชวนคิด ยังไม่มีหลักฐานว่าทำนายผลการตัดสินใจได้</p>
-<div class="form-row"><label for="mdQ">เรื่องที่กำลังตัดสินใจ</label><input id="mdQ" type="text" style="font:inherit;padding:.5rem"></div>
-<div class="form-row"><label for="mdT">บุคลิก 16 แบบ</label><select id="mdT"><option value="">ไม่ทราบ</option></select></div>
-<div class="form-row"><label for="mdB">กรุ๊ปเลือด</label><select id="mdB"><option value="">ไม่ทราบ</option><option>A</option><option>B</option><option>O</option><option>AB</option></select></div>
-<div class="night" id="mdC"></div>
-<div class="brief" id="mdR" aria-live="polite"></div>
-</section>
+
 <script>
 (() => {
 const $ = (i) => document.getElementById(i);
@@ -432,16 +447,14 @@ show();
       <div id="skyTide" aria-live="polite"></div>
       </details>
       <details><summary>ดวงจันทร์และฤดูกาล</summary><div id="skyMoon"></div><div id="skySeason"></div></details>
-      <details><summary>แผนที่ดาว</summary>
-      <button type="button" id="skyShow" aria-expanded="false" aria-controls="skyBox">แสดงแผนที่ดาว</button>
-      <div id="skyBox" hidden>
+      <h3>แผนที่ดาว</h3>
+            <div id="skyBox">
       <p><button type="button" id="skyCp" aria-pressed="false">เปิดเข็มทิศ</button></p>
       <p class="sub" id="skyDir" aria-live="polite"></p>
       <svg id="skyMap" viewBox="-12 0 364 340" style="width:100%;max-width:440px;display:block;margin:auto" role="img" aria-label="แผนที่ดวงดาว"></svg>
       <p class="sub">ขอบวงกลมคือขอบฟ้า จุดกลางคือเหนือหัว หันหน้าไปทิศใด ให้ดูขอบล่างของแผนที่</p>
       <div id="skyList"></div>
       </div>
-    </details>
     </details>
   </section>
 </main>
@@ -1381,7 +1394,8 @@ try {
     $('night').checked = !!localStorage.getItem('night');
     $('birthTime').value = localStorage.getItem('btime') || '';
     $('birthPlace').value = localStorage.getItem('bplace') || 'bkk';
-    calculate();
+    readBirth();
+    document.addEventListener('DOMContentLoaded', calculate); // รอให้สคริปต์ทุกส่วนโหลดก่อน
   }
 } catch (e) {}
 
@@ -1615,15 +1629,9 @@ function cpToggle(on) {
   const f = on ? 'addEventListener' : 'removeEventListener';
   window[f]('deviceorientationabsolute', onTurn);
   window[f]('deviceorientation', onTurn);
-  $('cpBox').hidden = !on;
-  $('cpStart').textContent = on ? 'ปิดเข็มทิศ' : 'เปิดเข็มทิศ';
-  $('cpStart').setAttribute('aria-expanded', String(on));
-  if (!on) { heading = null; $('cpDoor').disabled = true; $('cpOut').textContent = '–'; drawCompass(); }
 }
 $('cpStart').addEventListener('click', async () => {
-  if (cpOn) return cpToggle(false);
   try {
-    $('cpBox').hidden = false;
     const D = window.DeviceOrientationEvent;
     const denied = !D || (D.requestPermission && (await D.requestPermission()) !== 'granted');
     cpToggle(true);
@@ -2410,13 +2418,6 @@ $('skyCp').addEventListener('click', async () => {
     setTimeout(() => { if (skyCpOn && skyHeading === null) fail(); }, 2500);
   } catch (e) { fail(); }
 });
-$('skyShow').addEventListener('click', () => {
-  const show = $('skyBox').hidden;
-  $('skyBox').hidden = !show;
-  $('skyShow').textContent = show ? 'ซ่อนแผนที่ดาว' : 'แสดงแผนที่ดาว';
-  $('skyShow').setAttribute('aria-expanded', String(show));
-  if (!show && skyCpOn) skyCompass(false);
-});
 </script>
 <script>
 const hcBoxes = [...document.querySelectorAll('#hc input')];
@@ -2558,8 +2559,8 @@ function render() {
     el('p', (real ? 'บุคลิก 16 แบบ ของคุณ: ' : 'บุคลิก 16 แบบ ที่เดาจากดวง: ') + t + ' (' + g[0] + ')'),
     el('p', 'ตัวตน: ' + g[1] + (b ? ' เสริมด้วย' + B[b][0] + 'ตามความเชื่อกรุ๊ป ' + b : '')),
     el('p', 'การงาน: ' + g[2] + mix(0)), el('p', 'การเงิน: ' + g[3] + mix(1)), el('p', 'ความรัก: ' + g[4] + mix(2)),
-    el('p', b ? 'ข้อควรระวังรวม: ' + B[b][1] : 'เลือกกรุ๊ปเลือดในแท็บ วันนี้ → ช่วยตัดสินใจ เพื่อรวมในคำทำนาย'),
-    Object.assign(el('p', 'เพื่อความบันเทิง: การเดา บุคลิก 16 แบบ จากราศีและเลขวันเกิดเป็นกติกาที่แอปตั้งเอง ไม่ใช่ผลทดสอบ บุคลิก 16 แบบ ถ้าเคยทำแบบทดสอบ ให้เลือกค่าจริงในแท็บช่วยตัดสินใจ'), { className: 'sub' }));
+    el('p', b ? 'ข้อควรระวังรวม: ' + B[b][1] : 'เลือกกรุ๊ปเลือดในแบบฟอร์มด้านบน เพื่อรวมในคำทำนาย'),
+    Object.assign(el('p', 'เพื่อความบันเทิง: การเดา บุคลิก 16 แบบ จากราศีและเลขวันเกิดเป็นกติกาที่แอปตั้งเอง ไม่ใช่ผลทดสอบ บุคลิก 16 แบบ ถ้าเคยทำแบบทดสอบ ให้เลือกค่าจริงในส่วนช่วยตัดสินใจด้านบน'), { className: 'sub' }));
 }
 $('go').addEventListener('click', render);
 $('mind').addEventListener('change', render);
@@ -2567,14 +2568,53 @@ document.querySelectorAll('[data-go="sum"], [data-group="1"]').forEach((x) => x.
 render();
 })();
 </script>
+
+<style>
+.panel.as-text>:not(#who){display:none!important}
+#who{display:flex;align-items:center;justify-content:space-between;gap:.4rem;white-space:nowrap}
+#who[hidden]{display:none}
+#who span{font-size:14px;color:var(--gold)}
+#who button{font-size:12px;min-height:32px;padding:.2rem .5rem;margin:0;flex:none}
+</style>
 <script>
+/* หลังกดดูดวง: ซ่อนช่องกรอก แล้วแสดง วัน เดือน ปีเกิด เป็นข้อความ */
 (() => {
-const f = document.getElementById('fB'), m = document.getElementById('mdB');
-const css = getComputedStyle(document.getElementById('gender'));
-['font', 'color', 'backgroundColor', 'border', 'padding'].forEach((k) => { f.style[k] = css[k]; });
-f.value = m.value;
-f.addEventListener('change', () => { m.value = f.value; m.dispatchEvent(new Event('change', { bubbles: true })); });
-m.addEventListener('change', () => { f.value = m.value; });
+const $ = (i) => document.getElementById(i);
+const panel = $('go').closest('.panel'), box = document.createElement('div');
+box.id = 'who'; box.hidden = true; panel.append(box);
+const picked = (i) => $(i).value ? $(i).selectedOptions[0].textContent : '';
+/* ย่อตัวอักษรจนพอดีหนึ่งแถว */
+function fit() {
+  const info = box.querySelector('span');
+  if (!info || box.hidden) return;
+  let size = 14;
+  info.style.fontSize = size + 'px';
+  while (box.scrollWidth > box.clientWidth && size > 7.5) info.style.fontSize = (size -= 0.5) + 'px';
+}
+window.addEventListener('resize', fit);
+document.fonts.ready.then(fit);
+function showText() {
+  if ($('result').hidden || !$('birth').value) return;
+  const d = new Date($('birth').value + 'T00:00');
+  const date = d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const g = $('gender').value, b = $('mdB').value;
+  const night = $('night').checked && !$('nightRow').hidden ? ' (กลางคืน)' : '';
+  const edit = Object.assign(document.createElement('button'), { type: 'button', textContent: 'แก้ไข' });
+  edit.addEventListener('click', () => { panel.classList.remove('as-text'); box.hidden = true; $('bD').focus(); });
+  const info = Object.assign(document.createElement('span'), { textContent: [
+    date + night,
+    $('birthTime').value ? $('birthTime').value + ' น.' : '',
+    picked('birthPlace'),
+    g ? picked('gender') : '',
+    b ? 'กรุ๊ป ' + b : ''
+  ].filter(Boolean).join(' · ') });
+  box.replaceChildren(info, edit);
+  box.hidden = false;
+  panel.classList.add('as-text');
+  fit();
+}
+$('go').addEventListener('click', () => { showText(); if (!$('result').hidden) panel.scrollIntoView(); });
+document.addEventListener('DOMContentLoaded', showText); // เปิดหน้าใหม่และมีวันเกิดบันทึกไว้แล้ว
 })();
 </script>
 </body>
