@@ -184,6 +184,8 @@ legend{font-weight:600;color:var(--gold);padding:0}
       <button type="button" data-go="fs">ฮวงจุ้ย</button>
       <button type="button" data-go="pair">ดวงคู่</button>
       <button type="button" data-go="west">ตะวันตก</button>
+      <button type="button" data-go="mx">เมทริกซ์</button>
+      <button type="button" data-go="tarot">ทาโรต์</button>
     </nav>
     <div class="panel" data-tab="sum" id="allSum"></div>
     <div class="panel" data-tab="natal" id="chart"></div>
@@ -319,6 +321,15 @@ legend{font-weight:600;color:var(--gold);padding:0}
       <p class="sub">วันเกิดอีกฝ่ายไม่ถูกบันทึก ดวงบอกเพียงแนวโน้มตามความเชื่อ ให้ดูการกระทำจริงเป็นหลัก</p>
     </section>
     <div class="panel" data-tab="west" id="west"></div>
+    <div class="panel" data-tab="mx" id="matrix"></div>
+    <section class="panel" data-tab="tarot" aria-labelledby="tarot-h">
+      <h2 id="tarot-h">ไพ่ทาโรต์ 78 ใบ</h2>
+      <div id="tBirth"></div>
+      <p>ตั้งคำถามในใจหนึ่งข้อ แล้วเปิดไพ่ 3 ใบ</p>
+      <button type="button" id="tDraw">สับและเปิดไพ่</button>
+      <div id="tSpread" aria-live="polite"></div>
+      <p class="sub">ไพ่สุ่มขึ้นมา ใช้ช่วยคิดทบทวน ไม่ได้กำหนดอนาคต</p>
+    </section>
     <section class="panel" id="career" data-tab="career">
       <h2>เส้นทางอาชีพ</h2>
       <div class="brief" id="cSum" aria-live="polite"></div>
@@ -1685,6 +1696,119 @@ function renderWest() {
 ['bD', 'bM', 'bY', 'birthTime', 'birthPlace'].forEach((id) => $(id).addEventListener('change', renderWest));
 $('go').addEventListener('click', renderWest);
 renderWest();
+</script>
+<script>
+'use strict';
+/* ============ เมทริกซ์ 22 พลัง (Destiny Matrix) ============ */
+const red = (n) => { while (n > 22) n = [...String(n)].reduce((a, c) => a + Number(c), 0); return n; };
+const add = (...v) => red(v.reduce((a, x) => a + x, 0));
+/* ชื่อ, จุดแข็ง, ด้านที่ต้องระวัง, คำแนะนำ (เลขตามระบบเมทริกซ์: 8 ยุติธรรม, 11 พลัง) */
+const MJ = [null,
+  ['นักมายากล', 'คิดแล้วลงมือได้ สื่อสารเก่ง', 'พูดมากกว่าทำ หรือใช้คำพูดชักจูง', 'เริ่มจากของที่มีในมือ'],
+  ['นักบวชหญิง', 'ลางสังหรณ์ดี รักษาความลับ', 'เก็บตัว ไม่บอกความต้องการ', 'ฟังตัวเองแล้วตรวจกับข้อเท็จจริง'],
+  ['จักรพรรดินี', 'สร้างความอุดมสมบูรณ์ ดูแลเก่ง', 'ตามใจหรือควบคุมคนที่รัก', 'ดูแลตัวเองเท่ากับดูแลคนอื่น'],
+  ['จักรพรรดิ', 'เป็นระเบียบ รับผิดชอบ นำได้', 'แข็ง ชอบสั่ง', 'วางกติกาและเปิดรับความเห็น'],
+  ['สังฆราช', 'สอนและถ่ายทอด ยึดคุณธรรม', 'ติดกรอบ ตัดสินคนอื่น', 'เรียนจากครู แล้วคิดด้วยตัวเอง'],
+  ['คู่รัก', 'มีเสน่ห์ เข้าใจความสัมพันธ์', 'ลังเล พึ่งความเห็นคนอื่น', 'เลือกตามคุณค่าที่เชื่อ'],
+  ['ราชรถ', 'มุ่งเป้า เคลื่อนไหวเก่ง', 'รีบ ดัน จนหมดแรง', 'ตั้งทิศให้ชัดก่อนเร่ง'],
+  ['ความยุติธรรม', 'มีเหตุผล ซื่อตรง', 'จับผิด ยึดถูกผิดเกินไป', 'ฟังสองด้าน และรับผลของการเลือก'],
+  ['ฤๅษี', 'รู้ลึก ใคร่ครวญ', 'โดดเดี่ยว ปิดตัว', 'ใช้เวลาเงียบ แล้วแบ่งปันสิ่งที่รู้'],
+  ['กงล้อโชคชะตา', 'จับจังหวะและโอกาสเก่ง', 'รอโชค ปล่อยไปตามเรื่อง', 'เตรียมให้พร้อมก่อนโอกาสมา'],
+  ['พลัง', 'อดทน มีแรงใจสูง', 'ฝืนจนเกินตัว หรือระเบิดอารมณ์', 'ใช้ความนุ่มนวลคุมแรง และพักเป็น'],
+  ['คนแขวน', 'มองมุมใหม่ เสียสละ', 'ยอมจนเสียเปรียบ ติดค้าง', 'ช่วยโดยมีขอบเขต'],
+  ['การเปลี่ยนผ่าน', 'กล้าจบสิ่งเก่าและเริ่มใหม่', 'กลัวการเปลี่ยน หรือตัดเร็วเกินไป', 'ปล่อยสิ่งที่หมดประโยชน์ทีละอย่าง'],
+  ['ความพอดี', 'ผสานสิ่งต่าง ๆ ใจเย็น', 'สุดโต่ง หรือเฉื่อย', 'รักษาจังหวะกิน นอน ทำงาน'],
+  ['ปีศาจ', 'มีแรงดึงดูด เข้าใจความต้องการ', 'ยึดติดเงิน อำนาจ หรือความเคยชิน', 'ถามว่าอะไรกำลังคุมเรา'],
+  ['หอคอย', 'ฟื้นตัวเก่ง สร้างใหม่ได้', 'ขัดแย้ง พังสิ่งที่มี', 'แก้รอยร้าวตั้งแต่ยังเล็ก'],
+  ['ดวงดาว', 'มีความหวัง สร้างแรงบันดาลใจ', 'ฝันลอย รอคนเห็นค่า', 'แสดงผลงานอย่างสม่ำเสมอ'],
+  ['ดวงจันทร์', 'จินตนาการลึก รับรู้ไว', 'กังวล คิดเอง กลัว', 'แยกสิ่งที่รู้จริงจากสิ่งที่เดา'],
+  ['ดวงอาทิตย์', 'สดใส ให้พลังคนอื่น', 'อยากเด่น ถือดี', 'ทำสิ่งที่ภูมิใจและแบ่งความดีความชอบ'],
+  ['การตัดสิน', 'เห็นภาพรวม ผูกพันครอบครัว', 'ติดเรื่องเก่า ตำหนิกัน', 'ให้อภัยและเรียนจากอดีต'],
+  ['โลก', 'ใจกว้าง ทำงานใหญ่ เชื่อมต่อผู้คน', 'ติดอยู่ในโลกแคบ ไม่จบงาน', 'ออกไปเรียนรู้และปิดงานให้ครบ'],
+  ['คนโง่', 'อิสระ สดใหม่ กล้าลอง', 'ประมาท ไม่รับผิดชอบ', 'กล้าเริ่ม โดยมีแผนสำรอง']];
+
+function matrix(d) {
+  const A = red(d.getDate()), B = d.getMonth() + 1, C = red([...String(d.getFullYear())].reduce((a, c) => a + Number(c), 0));
+  const D = add(A, B, C), E = add(A, B, C, D);
+  const corner = [add(A, B), add(B, C), add(C, D), add(D, A)]; // บนซ้าย บนขวา ล่างขวา ล่างซ้าย
+  const axis = [A, B, C, D].map((v) => { const m = add(v, E); return { v, m, o: add(v, m), g: add(m, E) }; });
+  const diag = [[0, 1], [1, 2], [2, 3], [3, 0]].map(([i, j], k) => { const inner = add(axis[i].m, axis[j].m); return { v: corner[k], inner, o: add(corner[k], inner) }; });
+  const mid = add(axis[2].m, axis[3].m);
+  return { E, axis, diag, mid, money: add(mid, axis[2].m), love: add(mid, axis[3].m), e1: add(E, E), e2: add(E, E, E) };
+}
+/* วงอายุ: จุดละ 1.25 ปี หาโดยบวกจุดหัวท้ายแล้วแบ่งครึ่งไปเรื่อย ๆ */
+function ageRing(M) {
+  const v = [M.axis[0].v, M.diag[0].v, M.axis[1].v, M.diag[1].v, M.axis[2].v, M.diag[2].v, M.axis[3].v, M.diag[3].v];
+  const split = (a, b, n) => { if (!n) return []; const m = add(a, b); return [...split(a, m, n - 1), m, ...split(m, b, n - 1)]; };
+  return v.flatMap((a, i) => [a, ...split(a, v[(i + 1) % 8], 3)]);
+}
+function matrixSvg(M) {
+  const V = [[30, 200], [200, 30], [370, 200], [200, 370]], K = [[80, 80], [320, 80], [320, 320], [80, 320]], c = [200, 200];
+  const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  const poly = (p) => `<polygon points="${p.join(' ')}" fill="none" stroke="#8f7536"/>`;
+  const dot = (p, n, r, fill, ink) => `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${fill || '#271915'}" stroke="#d6b25e"/><text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central" font-size="${r * 1.05}" fill="${ink || '#f2e8d2'}">${n}</text>`;
+  let g = poly(V) + poly(K);
+  [...V, ...K].forEach((p) => { g += `<line x1="200" y1="200" x2="${p[0]}" y2="${p[1]}" stroke="#8f7536" opacity=".5"/>`; });
+  const m2 = lerp(V[2], c, 0.34), m3 = lerp(V[3], c, 0.34);
+  g += `<line x1="${m2[0]}" y1="${m2[1]}" x2="${m3[0]}" y2="${m3[1]}" stroke="#d6b25e" stroke-dasharray="4"/>`;
+  M.axis.forEach((a, i) => {
+    g += dot(V[i], a.v, 21, '#b8371f', '#fff') + dot(lerp(V[i], c, 0.2), a.o, 12) + dot(lerp(V[i], c, 0.34), a.m, 10);
+    if (i < 2) g += dot(lerp(V[i], c, 0.66), a.g, 11);
+  });
+  M.diag.forEach((a, i) => { g += dot(K[i], a.v, 19) + dot(lerp(K[i], c, 0.22), a.o, 12) + dot(lerp(K[i], c, 0.38), a.inner, 10); });
+  g += dot(c, M.E, 22, '#d6b25e', '#1b110f') + dot([238, 200], M.e1, 12) + dot([265, 200], M.e2, 10);
+  g += dot(lerp(m2, m3, 0.25), M.money, 11) + dot(lerp(m2, m3, 0.5), M.mid, 11) + dot(lerp(m2, m3, 0.75), M.love, 11);
+  g += '<text x="262" y="232" font-size="11" fill="#d6b25e">เงิน</text><text x="225" y="270" font-size="11" fill="#ff9d8a">รัก</text>';
+  return `<svg viewBox="0 0 400 400" style="width:100%;max-width:460px;display:block;margin:auto" role="img" aria-label="ผังเมทริกซ์">${g}</svg>`;
+}
+const card = (label, n, about) => { const [name, good, bad, tip] = MJ[n]; return `<div class="brief"><p><b>${label}: ${n} ${name}</b></p>${about ? `<p class="sub">${about}</p>` : ''}<p>จุดแข็ง: ${good}<br>ระวัง: ${bad}<br>ควรทำ: ${tip}</p></div>`; };
+const ageNow = () => (Date.now() - parseDate($('birth').value)) / 31556952000;
+
+function renderMatrix() {
+  if (!$('birth').value) return;
+  const M = matrix(parseDate($('birth').value)), ring = ageRing(M), age = ageNow();
+  const at = Math.floor(age / 1.25), span = (k) => `อายุ ${(k * 1.25).toFixed(2).replace(/\.?0+$/, '')}–${((k + 1) * 1.25).toFixed(2).replace(/\.?0+$/, '')}`;
+  const [A, B, C, D] = M.axis;
+  const chakra = [['สหัสราระ (เป้าหมาย)', A.v, B.v], ['อาชญะ (มุมมอง)', A.o, B.o], ['วิสุทธะ (การแสดงออก)', A.m, B.m], ['อนาหตะ (ความสัมพันธ์)', A.g, B.g], ['มณีปุระ (ตัวตน)', M.E, M.E], ['สวาธิษฐาน (ความสุข)', C.m, D.m], ['มูลาธาร (พื้นฐาน)', C.v, D.v]];
+  $('matrix').innerHTML = `<h2>เมทริกซ์ 22 พลัง</h2><p class="sub">คำนวณจากวันเกิด ตัวเลข 1–22 เทียบกับไพ่ชุดใหญ่</p>${matrixSvg(M)}
+    <h2>ความหมายหลัก</h2>
+    ${card('ตัวตนกลางใจ', M.E, 'วงกลาง: พลังที่พาให้คุณรู้สึกเป็นตัวเอง')}${card('บุคลิก', A.v, 'ซ้าย (วันเกิด): สิ่งที่คนเห็น')}${card('พรสวรรค์', B.v, 'บน (เดือนเกิด): ความสามารถและแรงบันดาลใจ')}${card('เงินและการงาน', C.v, 'ขวา (ปีเกิด)')}${card('บทเรียนชีวิต', D.v, 'ล่าง: สิ่งที่ต้องฝึกซ้ำ')}${card('ช่องทางเงิน', M.money, 'บนเส้นประ ใกล้ฝั่งขวา')}${card('ความรัก', M.love, 'บนเส้นประ ใกล้ฝั่งล่าง')}
+    <h2>อดีต ปัจจุบัน อนาคต</h2>
+    ${at > 0 ? card('ช่วงก่อนหน้า', ring[(at - 1) % 64], span(at - 1)) : ''}${card('ตอนนี้', ring[at % 64], span(at))}${card('ช่วงถัดไป', ring[(at + 1) % 64], span(at + 1))}
+    <details><summary>ดูอายุ 0–80 ทั้งหมด</summary><ul>${ring.map((n, k) => `<li${k === at ? ' style="color:var(--gold)"' : ''}>${span(k)}: ${n} ${MJ[n][0]}</li>`).join('')}</ul></details>
+    <details><summary>สายพ่อและสายแม่</summary>${card('สายพ่อ (บนซ้าย)', M.diag[0].v)}${card('สายแม่ (บนขวา)', M.diag[1].v)}${card('สายแม่ (ล่างซ้าย)', M.diag[3].v)}${card('สายพ่อ (ล่างขวา)', M.diag[2].v)}</details>
+    <details><summary>ตารางจักระ</summary>${chakra.map(([n, x, y]) => `<p><b>${n}</b><br>กาย ${x} · พลังงาน ${y} · อารมณ์ ${add(x, y)}</p>`).join('')}<p class="sub">ตารางนี้เป็นความเชื่อ ใช้ตรวจหรือทายโรคไม่ได้</p></details>`;
+}
+
+/* ============ ไพ่ทาโรต์ 78 ใบ ============ */
+/* ลำดับ Rider–Waite: 0 คนโง่, 8 พลัง, 11 ยุติธรรม */
+const TMAJ = [22, 1, 2, 3, 4, 5, 6, 7, 11, 9, 10, 8, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].map((n) => ({ name: MJ[n][0], up: MJ[n][1], down: MJ[n][2], tip: MJ[n][3] }));
+const SUITS = [['ไม้เท้า', 'งาน แรงบันดาลใจ และการลงมือ'], ['ถ้วย', 'ความรัก อารมณ์ และความสัมพันธ์'], ['ดาบ', 'ความคิด การสื่อสาร และความขัดแย้ง'], ['เหรียญ', 'เงิน ทรัพย์สิน และงานที่จับต้องได้']];
+const RANKS = [['เอซ', 'โอกาสใหม่', 'โอกาสยังไม่พร้อม'], ['2', 'การเลือกและจับคู่', 'ลังเล ไม่สมดุล'], ['3', 'ร่วมมือแล้วเริ่มเห็นผล', 'ทีมไม่ลงตัว'], ['4', 'ความมั่นคงและพักตั้งหลัก', 'ติดอยู่กับที่'], ['5', 'ความท้าทายและการสูญเสีย', 'เริ่มฟื้นจากปัญหา'], ['6', 'การช่วยเหลือและคลี่คลาย', 'ค้างกับเรื่องเก่า'], ['7', 'ประเมินและยืนหยัด', 'สับสน หมดความอดทน'], ['8', 'ฝึกฝนและเดินหน้า', 'ติดขัด ทำซ้ำโดยไม่ก้าว'], ['9', 'ใกล้สำเร็จ', 'กังวลหรือเหนื่อยช่วงท้าย'], ['10', 'ครบวงจร เห็นผลเต็มที่', 'ภาระเกินตัว'], ['เด็กรับใช้', 'ข่าวใหม่และการเรียนรู้', 'ยังไม่จริงจัง'], ['อัศวิน', 'ลงมือและเคลื่อนไหว', 'ใจร้อนหรือล่าช้า'], ['ราชินี', 'เข้าใจและดูแลอย่างเป็นผู้ใหญ่', 'หวั่นไหว ควบคุม'], ['ราชา', 'นำและตัดสินใจ', 'ใช้อำนาจเกินไป']];
+const DECK = [...TMAJ, ...SUITS.flatMap(([suit, area]) => RANKS.map(([r, up, down]) => ({ name: `${r} ${suit}`, up: `${up} ในเรื่อง${area}`, down: `${down} ในเรื่อง${area}`, tip: '' })))];
+const rnd = (n) => { const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do crypto.getRandomValues(a); while (a[0] >= lim); return a[0] % n; };
+let drawn = [];
+try { const s = JSON.parse(localStorage.getItem('tarot')); if (Array.isArray(s) && s.every((x) => DECK[x.i])) drawn = s; } catch (e) {}
+function draw() {
+  const left = DECK.map((_, i) => i);
+  drawn = [0, 1, 2].map(() => ({ i: left.splice(rnd(left.length), 1)[0], r: rnd(2) === 1 }));
+  try { localStorage.setItem('tarot', JSON.stringify(drawn)); } catch (e) {}
+  renderSpread();
+}
+function renderSpread() {
+  $('tSpread').innerHTML = drawn.map((x, k) => { const c = DECK[x.i]; return `<div class="brief"><p><b>${['อดีต', 'ปัจจุบัน', 'อนาคต'][k]}: ${c.name}</b>${x.r ? ' (กลับหัว)' : ''}</p><p>${x.r ? c.down : c.up}</p>${c.tip ? `<p class="sub">ควรทำ: ${c.tip}</p>` : ''}</div>`; }).join('');
+}
+function renderBirthCard() {
+  if (!$('birth').value) return;
+  const n = add(...$('birth').value.replace(/-/g, '').split('').map(Number));
+  $('tBirth').innerHTML = card('ไพ่ประจำวันเกิด', n);
+}
+const renderDestiny = () => { renderMatrix(); renderBirthCard(); };
+['bD', 'bM', 'bY'].forEach((id) => $(id).addEventListener('change', renderDestiny));
+$('go').addEventListener('click', renderDestiny);
+$('tDraw').addEventListener('click', draw);
+renderDestiny();
+renderSpread();
 </script>
 </body>
 </html>
