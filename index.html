@@ -134,6 +134,12 @@ legend{font-weight:600;color:var(--gold);padding:0}
   td:last-child{display:block}
 }
 
+.tabs{flex-wrap:wrap}
+.subtabs{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid var(--lacquer-2);padding-top:6px}
+.tabs .subtabs button{flex:1 0 22%;padding:.4rem .1rem;font-size:.85rem;border-color:transparent}
+.tabs .subtabs button[aria-pressed=true]{background:var(--lacquer-2);color:var(--gold);box-shadow:inset 0 -3px var(--cinnabar)}
+.tabs .subtabs{flex-wrap:nowrap}
+.tabs .subtabs button{flex:1 1 auto;min-width:0;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -176,16 +182,18 @@ legend{font-weight:600;color:var(--gold);padding:0}
   <div id="result" hidden>
     <nav class="tabs" aria-label="หมวด">
       <button type="button" data-go="sum">สรุป</button>
-      <button type="button" data-go="today">วันนี้</button>
-      <button type="button" data-go="plan">หาฤกษ์</button>
       <button type="button" data-go="natal">ดวงเกิด</button>
-      <button type="button" data-go="career">อาชีพ</button>
-      <button type="button" data-go="rich">เก่ง-รวย</button>
       <button type="button" data-go="fs">ฮวงจุ้ย</button>
       <button type="button" data-go="pair">ดวงคู่</button>
       <button type="button" data-go="west">ตะวันตก</button>
       <button type="button" data-go="mx">เมทริกซ์</button>
       <button type="button" data-go="tarot">ทาโรต์</button>
+      <div class="subtabs" role="group" aria-label="เมนูย่อยสรุป">
+        <button type="button" data-go="sum">ภาพรวม</button>
+        <button type="button" data-go="today">วันนี้</button>
+        <button type="button" data-go="plan">ฤกษ์และอาชีพ</button>
+        <button type="button" data-go="rich">เก่ง-รวย</button>
+      </div>
     </nav>
     <div class="panel" data-tab="sum" id="allSum"></div>
     <div class="panel" data-tab="natal" id="chart"></div>
@@ -273,6 +281,17 @@ legend{font-weight:600;color:var(--gold);padding:0}
 
     <section class="panel" data-tab="natal"><details><summary>มหาทักษา (ดาวเสวยอายุ)</summary><div id="age"></div></details></section>
     <section class="panel" data-tab="natal"><details><summary>เรือนชะตา 12 ภพ</summary><div id="houses"></div></details></section>
+    <section class="panel" id="career" data-tab="plan">
+      <h2>เส้นทางอาชีพ</h2>
+      <div class="brief" id="cSum" aria-live="polite"></div>
+      <div class="form-row"><label for="cNow">ตอนนี้ทำอะไร</label>
+        <select id="cNow"><option value="">ยังไม่แน่ใจ / กำลังหาทาง</option><option value="employee">พนักงานบริษัท</option><option value="business">ค้าขาย / ธุรกิจ</option><option value="free">ฟรีแลนซ์</option><option value="gov">ราชการ</option><option value="student">นักเรียน / นักศึกษา</option></select></div>
+      <fieldset><legend>ทำอะไรแล้วลืมเวลา</legend><div class="checks" id="like"></div></fieldset>
+      <fieldset><legend>คนอื่นชอบให้ช่วยเรื่องอะไร</legend><div class="checks" id="help"></div></fieldset>
+      <fieldset><legend>งานแบบไหนที่ไม่อยากทำ</legend><div class="checks" id="no"></div></fieldset>
+      <details><summary>ดวงกับคำตอบตรงกันแค่ไหน</summary><div id="cWhy"></div></details>
+      <p class="sub">ใช้เป็นไอเดียสำหรับลองดู คุณเป็นคนตัดสินใจเอง</p>
+    </section>
     <section class="panel" data-tab="plan"><details><summary>ขั้นสูง: ทดสอบน้ำหนักย้อนหลัง</summary>
       <p class="sub">ใส่เหตุการณ์จริงที่รู้ผลแล้ว ระบบจะนับว่าน้ำหนักชุดไหนตรงกี่ครั้ง (คะแนน 3 ขึ้นไป = ทายว่าดี)</p>
       <div class="form-row"><label for="evDate">วันที่เกิดเหตุการณ์</label><input id="evDate" type="date"></div>
@@ -330,17 +349,7 @@ legend{font-weight:600;color:var(--gold);padding:0}
       <div id="tSpread" aria-live="polite"></div>
       <p class="sub">ไพ่สุ่มขึ้นมา ใช้ช่วยคิดทบทวน ไม่ได้กำหนดอนาคต</p>
     </section>
-    <section class="panel" id="career" data-tab="career">
-      <h2>เส้นทางอาชีพ</h2>
-      <div class="brief" id="cSum" aria-live="polite"></div>
-      <div class="form-row"><label for="cNow">ตอนนี้ทำอะไร</label>
-        <select id="cNow"><option value="">ยังไม่แน่ใจ / กำลังหาทาง</option><option value="employee">พนักงานบริษัท</option><option value="business">ค้าขาย / ธุรกิจ</option><option value="free">ฟรีแลนซ์</option><option value="gov">ราชการ</option><option value="student">นักเรียน / นักศึกษา</option></select></div>
-      <fieldset><legend>ทำอะไรแล้วลืมเวลา</legend><div class="checks" id="like"></div></fieldset>
-      <fieldset><legend>คนอื่นชอบให้ช่วยเรื่องอะไร</legend><div class="checks" id="help"></div></fieldset>
-      <fieldset><legend>งานแบบไหนที่ไม่อยากทำ</legend><div class="checks" id="no"></div></fieldset>
-      <details><summary>ดวงกับคำตอบตรงกันแค่ไหน</summary><div id="cWhy"></div></details>
-      <p class="sub">ใช้เป็นไอเดียสำหรับลองดู คุณเป็นคนตัดสินใจเอง</p>
-    </section>
+    
   </div>
 </main>
 
@@ -992,8 +1001,10 @@ function calculate() {
     <p><b>เกิดวัน${me.name}:</b> ${me.trait}<br>สีมงคล${me.color}</p>
     <p><b>ราศี${sign.name}:</b> ${sign.text}</p>` +
     chineseHtml(birth) + [yr, yr + 1].map((y) => `<p><b>ปี ${y + 543}:</b> ${baziRate((y - 4) % 10, (y - 4) % 12, baziAnalyze(bz), bz)}</p>`).join('') + tenYearNow(birth, tm, bz) + `
+    <div id="sumAn"></div>
     <p class="sub">แต่ละตำราคิดคนละวิธี จึงอาจบอกไม่ตรงกัน ใช้เป็นแนวคิด ไม่ใช่คำตัดสิน</p>`;
   $('chart').innerHTML = birthChartHtml(birth, tm, lagna);
+  document.dispatchEvent(new Event('sumready'));
   const today = thaiDay(new Date(), toTime(new Date())).day;
   renderDay(new Date(), true);
   renderWeek(today);
@@ -1034,7 +1045,10 @@ $('bM').innerHTML = opt('', 'เดือน') + Array.from({ length: 12 }, (_, 
 
 function showTab(name) {
   document.querySelectorAll('[data-tab]').forEach((s) => { s.hidden = s.dataset.tab !== name; });
-  document.querySelectorAll('[data-go]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === name)));
+  const inSum = !!document.querySelector(`.subtabs [data-go="${name}"]`);
+  document.querySelector('.subtabs').hidden = !inSum;
+  document.querySelectorAll('[data-go]').forEach((b) => b.setAttribute('aria-pressed',
+    String(b.dataset.go === name || (inSum && b.dataset.go === 'sum' && !b.closest('.subtabs')))));
 }
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.go)));
 showTab('sum');
@@ -1668,6 +1682,26 @@ function wWheel(P, A, asp) {
 }
 const SIGNS_W = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 
+/* บทวิเคราะห์รวม: จับคู่ตะวันตกกับเมทริกซ์ตามเรื่อง */
+function renderAnalysis() {
+  const box = $('sumAn'), w = window.sumW, m = window.sumM;
+  if (!box || !w || !m) return;
+  const sg = (x) => W_SIGN[Math.floor(x / 30)];
+  const [, good, bad, tip] = [0, 1, 2, 3].map((i) => MJ[m.E][i]);
+  const pair = (a) => `${W_PL[a.i][2]}กับ${W_PL[a.j][2]}`;
+  const item = (title, text, todo) => `<div class="brief"><p><b>${title}</b></p><p>${text}</p><p><b>ควรทำ:</b> ${todo}</p></div>`;
+  const keys = [...new Set([m.E, m.self, m.gift, m.work])];
+  const list = (title, i) => `<div class="brief"><p><b>${title}</b></p><ul>${keys.map((n) => `<li>${MJ[n][i]}</li>`).join('')}</ul></div>`;
+  box.innerHTML = '<h2>จุดเด่น จุดด้อย และวิธีเสริม</h2>' + list('จุดเด่น', 1) + list('จุดด้อยที่ควรระวัง', 2) + list('วิธีเสริม', 3) +
+    '<h2>บทวิเคราะห์ตัวคุณ</h2>' +
+    item('ตัวตน', `พื้นนิสัยคือ${sg(w.sun)}${w.asc === null ? '' : ` แต่คนอื่นมักเห็นว่า${sg(w.asc)}`} พลังกลางใจคือ${good}`, tip) +
+    item('ความรักและอารมณ์', `ใจต้องการแบบนี้: ${sg(w.moon)} ในความสัมพันธ์ จุดแข็งคือ${MJ[m.love][1]} แต่ระวัง${MJ[m.love][2]}`, MJ[m.love][3]) +
+    item('งานและเงิน', `${w.mc === null ? '' : `เป้าหมายการงานเป็นแนว${sg(w.mc)} `}จุดแข็งที่ใช้หาเงินได้คือ${MJ[m.money][1]} และ${MJ[m.work][1]}`, MJ[m.money][3]) +
+    item('จุดที่ต้องระวัง', `${w.hard ? `${pair(w.hard)}มักดึงกัน ` : ''}ระวังเรื่อง${bad}`, w.hard ? `ก่อนตัดสินใจเรื่องใหญ่ ให้ถามทั้ง${W_PL[w.hard.i][2]}และ${W_PL[w.hard.j][2]}ของตัวเอง` : tip) +
+    item('ช่วงนี้', `อยู่ในช่วงพลัง${MJ[m.now][0]} เด่นเรื่อง${MJ[m.now][1]}${w.soft ? ` และมีแรงหนุนจาก${pair(w.soft)}` : ''}`, MJ[m.now][3]) +
+    '<p class="sub">วิเคราะห์จากดวงตะวันตกและเมทริกซ์ 22 พลัง ด้วยกฎที่ตั้งไว้ในแอป</p>';
+}
+
 function renderWest() {
   if (!$('birth').value) return;
   const date = parseDate($('birth').value), tm = $('birthTime').value;
@@ -1685,6 +1719,9 @@ function renderWest() {
   }
   asp.sort((a, b) => a.orb - b.orb);
   const row = (name, x, about, house, r) => `<p><b>${name}</b> ${wPos(x)}${r ? ' (พักร์)' : ''}${house ? ` · เรือน ${house}` : ''}<br>${about}: ${W_SIGN[Math.floor(x / 30)]}${house ? `<br><span class="sub">แสดงออกในเรื่อง${HOUSES[house - 1]}</span>` : ''}</p>`;
+  window.sumW = { sun: P[0], moon: P[1], asc: A ? A.asc : null, mc: A ? A.mc : null,
+    hard: asp.find((x) => ['เล็ง', 'ฉาก'].includes(x.k[2])), soft: asp.find((x) => ['ตรีโกณ', 'โยค', 'เซ็กซ์ไทล์', 'กุม'].includes(x.k[2])) };
+  renderAnalysis();
   $('west').innerHTML = `<h2>ดวงแบบตะวันตก</h2><p class="sub">จักรราศีแบบสายนะ เรือน Placidus ราศีจะต่างจากแบบไทยในแท็บอื่น</p>` +
     wWheel(P, A, asp) +
     (A ? row('ลัคนา (ASC)', A.asc, 'บุคลิกที่คนเห็น', 0) + row('กลางฟ้า (MC)', A.mc, 'เป้าหมายการงาน', 0)
@@ -1695,6 +1732,7 @@ function renderWest() {
 }
 ['bD', 'bM', 'bY', 'birthTime', 'birthPlace'].forEach((id) => $(id).addEventListener('change', renderWest));
 $('go').addEventListener('click', renderWest);
+document.addEventListener('sumready', renderWest);
 renderWest();
 </script>
 <script>
@@ -1770,6 +1808,8 @@ function renderMatrix() {
   const at = Math.floor(age / 1.25), span = (k) => `อายุ ${(k * 1.25).toFixed(2).replace(/\.?0+$/, '')}–${((k + 1) * 1.25).toFixed(2).replace(/\.?0+$/, '')}`;
   const [A, B, C, D] = M.axis;
   const chakra = [['สหัสราระ (เป้าหมาย)', A.v, B.v], ['อาชญะ (มุมมอง)', A.o, B.o], ['วิสุทธะ (การแสดงออก)', A.m, B.m], ['อนาหตะ (ความสัมพันธ์)', A.g, B.g], ['มณีปุระ (ตัวตน)', M.E, M.E], ['สวาธิษฐาน (ความสุข)', C.m, D.m], ['มูลาธาร (พื้นฐาน)', C.v, D.v]];
+  window.sumM = { E: M.E, self: A.v, gift: B.v, work: C.v, money: M.money, love: M.love, now: ring[at % 64] };
+  renderAnalysis();
   $('matrix').innerHTML = `<h2>เมทริกซ์ 22 พลัง</h2><p class="sub">คำนวณจากวันเกิด ตัวเลข 1–22 เทียบกับไพ่ชุดใหญ่</p>${matrixSvg(M)}
     <h2>ความหมายหลัก</h2>
     ${card('ตัวตนกลางใจ', M.E, 'วงกลาง: พลังที่พาให้คุณรู้สึกเป็นตัวเอง')}${card('บุคลิก', A.v, 'ซ้าย (วันเกิด): สิ่งที่คนเห็น')}${card('พรสวรรค์', B.v, 'บน (เดือนเกิด): ความสามารถและแรงบันดาลใจ')}${card('เงินและการงาน', C.v, 'ขวา (ปีเกิด)')}${card('บทเรียนชีวิต', D.v, 'ล่าง: สิ่งที่ต้องฝึกซ้ำ')}${card('ช่องทางเงิน', M.money, 'บนเส้นประ ใกล้ฝั่งขวา')}${card('ความรัก', M.love, 'บนเส้นประ ใกล้ฝั่งล่าง')}
@@ -1809,6 +1849,7 @@ $('go').addEventListener('click', renderDestiny);
 $('tDraw').addEventListener('click', draw);
 renderDestiny();
 renderSpread();
+document.addEventListener('sumready', renderMatrix);
 </script>
 </body>
 </html>
