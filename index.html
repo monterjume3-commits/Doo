@@ -173,6 +173,20 @@ button:disabled{background:transparent;color:var(--muted);border:1px dashed var(
 #door{width:100%;max-width:100%}
 .done{display:none!important}
 #who p{margin:.15rem 0}
+.rank{border-top:1px solid rgba(214,178,94,.35);padding:.3rem 0}
+.rank summary{min-height:44px;display:flex;align-items:center;gap:.6rem;font-size:1.05rem}
+.rank summary i{font-style:normal;background:var(--gold);color:var(--lacquer);border-radius:50%;width:1.8rem;height:1.8rem;display:grid;place-items:center;flex:none}
+.rank summary::after{content:'+';margin-left:auto}
+.rank[open] summary::after{content:'−'}
+.cchips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cchips span{border:1px solid var(--gold-dim);border-radius:8px;text-align:center;padding:.3rem;font-size:.85rem}
+.cchips b{display:block;font-size:.95rem}
+.cchips .up{background:var(--gold);color:var(--lacquer)}
+.cchips .down{border:2px dashed var(--cinnabar);color:#ff9d8a}
+.hh{color:var(--gold);font-weight:600;margin-bottom:0}
+.hits{padding-left:1.2rem;margin:.3rem 0}
+.hits small{display:block;color:var(--muted)}
+.pod{border-top:1px solid rgba(214,178,94,.35)}
 </style>
 </head>
 <body>
@@ -1971,34 +1985,40 @@ function ctyScore(w, by, c) {
     const total = score['งาน'] + score['เงิน'] + score['ความรัก'] + zod + starValue(c.star);
     return { score, hits, zod, total, star: c.star };
 }
+const ctyWord = (v) => (v > 0.5 ? 'ส่งเสริม' : v < -0.5 ? 'ต้องระวัง' : 'กลาง ๆ');
+const ctyTone = (v) => (v > 0.5 ? 'up' : v < -0.5 ? 'down' : '');
+const CTY_MEAN = { 'กุม': 'ส่งแรงถึงกันโดยตรง', 'โยค': 'เปิดโอกาสให้ถ้าลงมือ', 'ตรีโกณ': 'ไปกันได้ราบรื่น', 'ฉาก': 'มีแรงเสียดทาน ต้องปรับตัว', 'เล็ง': 'ดึงกันคนละทาง ต้องประนีประนอม' };
+const ctyHits = (c, dir, topic) => c.hits.filter((h) => dir * h.v > 0 && (!topic || h.topic === topic)).sort((a, b) => dir * (b.v - a.v)).slice(0, 2)
+  .map((h) => `<li><b>${h.topic}</b> ${h.text}<small>${CTY_MEAN[h.text.split(' ')[1]]}</small></li>`).join('') || '<li>ไม่มีมุมที่เด่น</li>';
+const ctyChips = (c) => `<div class="cchips">${Object.entries(c.score).map(([k, v]) => `<span class="${ctyTone(v)}">${k}<b>${ctyWord(v)}</b></span>`).join('')}</div>`;
+function ctyDetail(c) {
+  const top = Object.entries(c.score).sort((a, b) => b[1] - a[1]);
+  const lead = top[0][1] > 0.5 ? `เด่นสุดเรื่อง${top[0][0]}` : 'ยังไม่มีเรื่องที่เด่นชัด';
+  const care = top[2][1] < -0.5 ? ` ระวังเรื่อง${top[2][0]}` : '';
+  return `${ctyChips(c)}<p><b>ภาพรวม:</b> ${lead}${care}</p><p>ดาวประจำเมือง: ${starText(c.star)}<br>นักษัตร: ${c.zod > 0 ? 'ถูกโฉลก' : c.zod < 0 ? 'ชงกัน' : 'กลาง ๆ'}</p>` +
+    `<p class="hh">จุดหนุน</p><ul class="hits">${ctyHits(c, 1)}</ul><p class="hh">จุดขัด</p><ul class="hits">${ctyHits(c, -1)}</ul>` +
+    `<p><b>ควรทำ:</b> ${c.total >= 0 ? 'ใช้จุดหนุนนำ เริ่มจากงานหรือแผนระยะสั้นก่อน' : 'เผื่อเวลาและเงินสำรอง ตรวจสัญญาให้ละเอียด และหาคนในพื้นที่ช่วย'}</p>`;
+}
+const ctyRank = (list) => list.slice(0, 10).map((c, n) => `<details class="rank"${n < 3 ? ' open' : ''}><summary><i>${n + 1}</i>${c.name}${c.x ? ' *' : c.mark || ''}</summary>${ctyDetail(c)}</details>`).join('');
 function renderCountries() {
   const box = $('sumCty'), w = window.sumW;
   if (!box || !w) return;
   ctyCache = ctyCache || CTY.map(([c, x]) => ({ code: c.slice(0, 2), x, d: c, ...ctyChart(c) }));
   const by = parseDate($('birth').value).getFullYear();
   const list = ctyCache.map((c) => ({ ...c, name: CTY_NAME.of(c.code), ...ctyScore(w, by, c) }));
-  const top = (key, dir) => [...list].sort((a, b) => dir * (b[key] ?? b.score[key]) - dir * (a[key] ?? a.score[key])).slice(0, 5)
-    .map((c) => `<li>${c.name}${c.x ? ' *' : ''}</li>`).join('');
-  const group = (title, key, dir = 1) => `<div class="brief"><p><b>${title}</b></p><ol>${top(key, dir)}</ol></div>`;
+  const group = (title, key, dir = 1) => `<div class="brief"><p><b>${title}</b></p>` +
+    [...list].sort((a, b) => dir * (b[key] ?? b.score[key]) - dir * (a[key] ?? a.score[key])).slice(0, 3)
+      .map((c, n) => `<div class="pod"><p><b>${n + 1}. ${c.name}${c.x ? ' *' : ''}</b></p><ul class="hits">${ctyHits(c, dir, key === 'total' ? '' : key)}</ul><p>ดาวประจำเมือง: ${starText(c.star)}</p></div>`).join('') + '</div>';
   const show = (code) => {
     const c = list.find((x) => x.code === code);
-    const best = [...c.hits].sort((a, b) => b.v - a.v).filter((h) => h.v > 0).slice(0, 3);
-    const worst = [...c.hits].sort((a, b) => a.v - b.v).filter((h) => h.v < 0).slice(0, 3);
-    const li = (a) => a.map((h) => `<li>${h.topic}: ${h.text}</li>`).join('') || '<li>ไม่มีมุมที่เด่น</li>';
-    $('ctyOut').innerHTML = `<p><b>${c.name}</b> (ใช้วันที่ ${+c.d.slice(8)}/${+c.d.slice(6, 8)}/${c.y + 543}${c.x ? ' *' : ''})</p>` +
-      Object.entries(c.score).map(([k, v]) => `<p>${k}: ${v > 0.5 ? 'ส่งเสริม' : v < -0.5 ? 'ต้องระวัง' : 'กลาง ๆ'}</p>`).join('') +
-      `<p>ดาวประจำเมือง: ${starText(c.star)}</p>` +
-      `<p>นักษัตร: ${c.zod > 0 ? 'ถูกโฉลก' : c.zod < 0 ? 'ชงกัน' : 'กลาง ๆ'}</p><p><b>จุดหนุน</b></p><ul>${li(best)}</ul><p><b>จุดขัด</b></p><ul>${li(worst)}</ul>` +
-      `<p><b>วิธีเสริม:</b> ${c.total >= 0 ? 'ใช้จุดหนุนข้างบนนำ เริ่มจากงานหรือแผนระยะสั้นก่อน' : 'เผื่อเวลาและเงินสำรอง ตรวจสัญญาให้ละเอียด และหาคนในพื้นที่ช่วย'}</p>`;
+    $('ctyOut').innerHTML = `<p><b>${c.name}</b> (ใช้วันที่ ${+c.d.slice(8)}/${+c.d.slice(6, 8)}/${c.y + 543}${c.x ? ' *' : ''})</p>` + ctyDetail(c);
   };
   const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name, 'th'));
   const pick = $('ctyPick') ? $('ctyPick').value : 'TH';
-  const word = (v) => (v > 0.5 ? 'ส่งเสริม' : v < -0.5 ? 'ต้องระวัง' : 'กลาง ๆ');
-  const econ = 'US CN JP KR DE GB FR IN IL SG TW AE CA AU CH NL SA RU BR VN MY ID TH'.split(' ')
-    .map((k) => list.find((c) => c.code === k)).sort((a, b) => b.total - a.total)
-    .map((c, n) => `<p><b>${n + 1}. ${c.name}${c.x ? ' *' : ''}</b><br>${Object.entries(c.score).map(([k, v]) => `${k} ${word(v)}`).join(' · ')}<br>${starText(c.star)}</p>`).join('');
-  box.innerHTML = `<h2>ดวงคุณกับดวงเมือง ${list.length} ประเทศ</h2><div class="brief"><p><b>ประเทศเศรษฐกิจยอดนิยม เรียงตามแรงหนุน</b></p>${econ}</div>` +
-    group('หนุนรวมที่สุด', 'total') + group('เด่นเรื่องงาน', 'งาน') + group('เด่นเรื่องเงิน', 'เงิน') + group('เด่นเรื่องความรัก', 'ความรัก') + group('ควรระวัง', 'total', -1) +
+  const econ = ctyRank('US CN JP KR DE GB FR IN IL SG TW AE CA AU CH NL SA RU BR VN MY ID TH'.split(' ')
+    .map((k) => list.find((c) => c.code === k)).sort((a, b) => b.total - a.total));
+  box.innerHTML = `<h2>ดวงคุณกับดวงเมือง ${list.length} ประเทศ</h2><div class="brief"><p><b>10 อันดับประเทศเศรษฐกิจยอดนิยมที่หนุนคุณ</b></p><p class="sub">อันดับ 1–3 เปิดให้แล้ว อันดับอื่นแตะชื่อเพื่อดูรายละเอียด</p>${econ}</div>` +
+    group('3 อันดับหนุนรวม (ทุกประเทศ)', 'total') + group('3 อันดับเรื่องงาน', 'งาน') + group('3 อันดับเรื่องเงิน', 'เงิน') + group('3 อันดับเรื่องความรัก', 'ความรัก') + group('3 อันดับที่ควรระวัง', 'total', -1) +
     `<div class="form-row"><label for="ctyPick">ดูรายประเทศ</label><select id="ctyPick">${sorted.map((c) => `<option value="${c.code}">${c.name}</option>`).join('')}</select></div><div class="brief" id="ctyOut"></div>` +
     '<p class="sub">แรงหนุนรวม = มุมดาวตะวันตก + ปีนักษัตร + ดาวประจำเมือง (ดาวของวันก่อตั้ง เทียบทักษาวันเกิดคุณ) เป็นค่าประมาณ วันกำเนิดส่วนใหญ่มาจากรายการวันเอกราชและวันชาติในวิกิพีเดีย เครื่องหมาย * คือวันที่ยังไม่ได้ตรวจกับแหล่งอ้างอิง ประเทศที่กำเนิดก่อน พ.ศ. 2343 คำนวณคลาดได้มาก ไม่ควรใช้ตัดสินเรื่องย้ายประเทศหรือการเงินเพียงอย่างเดียว</p>';
   renderProvinces();
@@ -2036,13 +2056,12 @@ function renderProvinces() {
     return { name, date, mark: !own && fixed[1] ? ' *' : '', ...ctyScore(w, by, c) };
   });
   const have = list.filter((c) => c.date).sort((a, b) => b.total - a.total);
-  const word = (v) => (v > 0.5 ? 'ส่งเสริม' : v < -0.5 ? 'ต้องระวัง' : 'กลาง ๆ');
   const zodWord = (g) => (g === 4 || g === 8 ? 'ถูกโฉลก' : g === 6 ? 'ชง' : 'กลาง ๆ');
   const yearOnly = list.filter((c) => c.year).map((c) => `<li>${c.name} (พ.ศ. ${c.year + 543}): ${zodWord(c.gap)}</li>`).join('');
   provPick = provPick || names[0];
   const cur = list.find((c) => c.name === provPick) || list[0];
-  box.innerHTML = `<h2>ดวงคุณกับดวงจังหวัด ${list.length} จังหวัด</h2><div class="brief"><p><b>จังหวัดที่มีวันแล้ว ${have.length} แห่ง เรียงตามแรงหนุน</b></p>` +
-    have.map((c, n) => `<p><b>${n + 1}. ${c.name}${c.mark}</b><br>${Object.entries(c.score).map(([k, v]) => `${k} ${word(v)}`).join(' · ')}<br>${starText(c.star)}</p>`).join('') + '</div>' +
+  box.innerHTML = `<h2>ดวงคุณกับดวงจังหวัด ${list.length} จังหวัด</h2><div class="brief"><p><b>${Math.min(10, have.length)} อันดับจังหวัดที่หนุนคุณ</b></p><p class="sub">จัดจาก ${have.length} จังหวัดที่มีวันก่อตั้ง</p>` +
+    ctyRank(have) + '</div>' +
     `<details><summary>จังหวัดที่รู้แค่ปี เทียบเฉพาะนักษัตร</summary><ul>${yearOnly}</ul></details>` +
     `<div class="form-row"><label for="provPick">จังหวัด</label><select id="provPick">${list.map((c) => `<option value="${c.name}">${c.name}${c.date ? '' : c.year ? ' (รู้แค่ปี)' : ' (ยังไม่มีวัน)'}</option>`).join('')}</select></div>` +
     `<div class="form-row"><label for="provDate">วันก่อตั้งหรือฤกษ์หลักเมือง (กรอกหรือแก้ได้ ปี ค.ศ.)</label><input id="provDate" type="date" value="${cur.date || ''}"></div>` +
