@@ -182,6 +182,7 @@ legend{font-weight:600;color:var(--gold);padding:0}
       <button type="button" data-go="career">อาชีพ</button>
       <button type="button" data-go="rich">เก่ง-รวย</button>
       <button type="button" data-go="fs">ฮวงจุ้ย</button>
+      <button type="button" data-go="pair">ดวงคู่</button>
     </nav>
     <div class="panel" data-tab="sum" id="allSum"></div>
     <div class="panel" data-tab="natal" id="chart"></div>
@@ -245,6 +246,12 @@ legend{font-weight:600;color:var(--gold);padding:0}
         <div class="form-row night">
           <label><input id="qNight" type="checkbox"> จะทำหลัง 18:00 น. (มีผลเฉพาะวันพุธ นับเป็นราหู)</label>
         </div>
+        <div id="hBox" hidden>
+          <div class="form-row"><label for="hCm">ส่วนสูง (ซม.)</label><input id="hCm" type="number" inputmode="decimal" min="100" max="250"></div>
+          <div class="form-row"><label for="hKg">น้ำหนัก (กก.)</label><input id="hKg" type="number" inputmode="decimal" min="25" max="300"></div>
+          <div class="brief" id="hOut" aria-live="polite"></div>
+          <p class="sub">ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น และไม่นำไปคิดคะแนนดวง</p>
+        </div>
         <button id="probe" type="button">วิเคราะห์</button>
       </div>
       <div id="probeOut" hidden>
@@ -299,6 +306,16 @@ legend{font-weight:600;color:var(--gold);padding:0}
       <p class="sub" id="cpMsg" aria-live="polite">ถือมือถือแนวราบ ให้หัวเครื่องชี้ไปทางที่อยากวัด อยู่ห่างโลหะและเครื่องใช้ไฟฟ้า</p>
       <button type="button" id="cpDoor" disabled>ใช้ทิศนี้เป็นทิศประตูบ้าน</button>
       <div id="fs"></div>
+    </section>
+    <section class="panel" data-tab="pair" aria-labelledby="pair-h">
+      <h2 id="pair-h">ดวงคู่</h2>
+      <div class="form-row"><label for="pRel">อีกฝ่ายเป็นใคร</label>
+        <select id="pRel"><option value="friend">เพื่อน</option><option value="love">แฟน / คู่ครอง</option><option value="rival">ศัตรู / คู่แข่ง / คนที่ไม่ลงรอย</option></select></div>
+      <div class="form-row"><label for="pDate">วันเกิดอีกฝ่าย</label><input id="pDate" type="date"></div>
+      <div class="form-row"><label for="pTime">เวลาเกิดอีกฝ่าย (ไม่บังคับ)</label><input id="pTime" type="time"></div>
+      <div class="form-row night" id="pNightRow" hidden><label><input id="pNight" type="checkbox"> เกิดวันพุธตอนกลางคืน (18:00 น. เป็นต้นไป)</label></div>
+      <div id="pOut" aria-live="polite"></div>
+      <p class="sub">วันเกิดอีกฝ่ายไม่ถูกบันทึก ดวงบอกเพียงแนวโน้มตามความเชื่อ ให้ดูการกระทำจริงเป็นหลัก</p>
     </section>
     <section class="panel" id="career" data-tab="career">
       <h2>เส้นทางอาชีพ</h2>
@@ -1468,6 +1485,104 @@ $('cpDoor').addEventListener('click', () => {
 ['gender', 'bD', 'bM', 'bY'].forEach((id) => $(id).addEventListener('change', drawCompass));
 $('go').addEventListener('click', drawCompass);
 drawCompass();
+</script>
+<script>
+'use strict';
+/* สุขภาพ: BMI เกณฑ์คนเอเชีย แยกจากคะแนนดวง */
+function renderHealth() {
+  $('hBox').hidden = $('qTopic').value !== 'health';
+  const cm = Number($('hCm').value), kg = Number($('hKg').value);
+  const age = $('birth').value ? (Date.now() - parseDate($('birth').value)) / 31556952000 : null;
+  let out;
+  if (age !== null && age < 20) out = '<p>เกณฑ์ BMI ผู้ใหญ่ใช้กับอายุต่ำกว่า 20 ปีไม่ได้ ควรให้แพทย์ดูกราฟการเจริญเติบโต</p>';
+  else if (!(cm >= 100 && cm <= 250 && kg >= 25 && kg <= 300)) out = '<p>ใส่ส่วนสูงและน้ำหนักเพื่อดู BMI</p>';
+  else {
+    const bmi = Math.round(kg / (cm / 100) ** 2 * 10) / 10;
+    const [level, tip] = bmi < 18.5 ? ['ต่ำกว่าเกณฑ์', 'กินให้ครบมื้อ ถ้าน้ำหนักลดเองโดยไม่ตั้งใจ ควรพบแพทย์']
+      : bmi < 23 ? ['อยู่ในเกณฑ์ปกติ', 'รักษาการนอน การกิน และการขยับร่างกายให้สม่ำเสมอ']
+      : bmi < 25 ? ['เกินเกณฑ์เล็กน้อย', 'เพิ่มผัก ลดเครื่องดื่มหวาน และเดินให้มากขึ้น']
+      : ['อยู่ในเกณฑ์อ้วน', 'ควรตรวจความดัน น้ำตาล และไขมันในเลือด แล้วปรึกษาแพทย์'];
+    out = `<p><b>BMI ${bmi.toFixed(1)}</b> ${level}</p><p>${tip}</p><p class="sub">BMI เป็นการคัดกรองเบื้องต้น ไม่แยกกล้ามเนื้อกับไขมัน และไม่ใช้กับคนท้อง มีอาการผิดปกติควรพบแพทย์ แม้ดวงจะดี</p>`;
+  }
+  $('hOut').innerHTML = out;
+}
+try { $('hCm').value = localStorage.getItem('hcm') || ''; $('hKg').value = localStorage.getItem('hkg') || ''; } catch (e) {}
+['hCm', 'hKg'].forEach((id) => $(id).addEventListener('input', () => {
+  try { localStorage.setItem(id.toLowerCase(), $(id).value); } catch (e) {}
+  renderHealth();
+}));
+['qTopic', 'bD', 'bM', 'bY'].forEach((id) => $(id).addEventListener('change', renderHealth));
+renderHealth();
+</script>
+<script>
+'use strict';
+/* ดวงคู่: ทักษาสองทาง นักษัตรปีเกิด และธาตุดิถี */
+const HARM = [[0, 7], [1, 6], [2, 5], [3, 4], [8, 11], [9, 10]];
+const has = (list, a, b) => list.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+/* ธาตุของอีกฝ่ายเทียบกับคุณ */
+const P_EL = [
+  [0, 'ธาตุเดียวกัน เข้าใจกันง่าย แต่อาจแข่งกันเอง'],
+  [0, 'คุณเป็นฝ่ายเติมแรงให้เขา ระวังให้จนเหนื่อย'],
+  [0, 'คุณมักเป็นฝ่ายนำ ระวังคุมมากไป'],
+  [-1, 'เขามักกดดันคุณ ควรตั้งขอบเขตให้ชัด'],
+  [1, 'เขาช่วยเติมแรงให้คุณ']
+];
+const P_TIP = {
+  friend: ['คบกันได้สบาย ลองทำกิจกรรมหรือโปรเจกต์ด้วยกัน', 'คบได้ดีถ้าแบ่งหน้าที่ชัด', 'ให้พื้นที่กัน และตกลงเรื่องเงินให้ชัดก่อน'],
+  love: ['มีจุดเสริมกันหลายอย่าง รักษาด้วยการคุยกันสม่ำเสมอ', 'ไปต่อได้ คุยเรื่องเงิน เวลา และอนาคตให้ตรงกัน', 'ค่อย ๆ เรียนรู้กัน ตกลงวิธีคุยตอนโกรธ ถ้ามีการทำร้ายหรือควบคุมกัน ให้ขอความช่วยเหลือ ไม่ว่าดวงจะว่าอย่างไร'],
+  rival: ['มีทางคุยกันได้ ลองหาเป้าหมายร่วมสักข้อ', 'คุยเฉพาะเรื่องจำเป็น และบันทึกข้อตกลงไว้', 'รักษาระยะ ไม่ตอบโต้ตอนโกรธ เก็บหลักฐาน และถ้ารู้สึกไม่ปลอดภัยให้แจ้งคนที่ช่วยได้']
+};
+/* เรียงตาม THAKSA: ความหมาย, ข้อดีเมื่อคนหนึ่งอยู่ตำแหน่งนี้ของอีกคน, ข้อควรระวัง, ควรทำ */
+const P_POS = [
+  ['ผู้ติดตาม คนใกล้ตัว ลูกน้อง ครอบครัว', 'ช่วยเหลือกันง่าย ร่วมแรงและไว้ใจให้ทำแทนได้', 'ใช้งานหรือพึ่งพาจนอีกฝ่ายรู้สึกถูกเอาเปรียบ', 'แบ่งหน้าที่ให้ชัด และขอบคุณเมื่อช่วย'],
+  ['ชีวิต สุขภาพ ความเป็นอยู่', 'อยู่ด้วยแล้วสบายใจ ใส่ใจเรื่องกินอยู่และพักผ่อน', 'ห่วงจนกลายเป็นจู้จี้', 'ชวนกันออกกำลังกาย และถามไถ่โดยไม่สั่ง'],
+  ['อำนาจ บารมี ความน่าเกรงขาม ความกล้าตัดสินใจ', 'กระตุ้นให้กล้าและมั่นใจ เหมาะเป็นคนนำหรือเจรจาแทน', 'ข่มกัน แย่งกันนำ หรือพูดแรงใส่กัน', 'ตกลงว่าเรื่องไหนใครตัดสินใจ และฟังก่อนแย้ง'],
+  ['โชคลาภ เสน่ห์ สิริมงคล ความสุข', 'เจอกันแล้วมีกำลังใจ คุยเรื่องโอกาสและการเงินได้ดี', 'คาดหวังว่าอีกฝ่ายจะนำโชคหรือเลี้ยงตลอด', 'ร่วมกันวางแผนเงิน และแบ่งผลประโยชน์ให้ยุติธรรม'],
+  ['รากฐาน ทรัพย์สิน มรดก ความมั่นคง', 'เหมาะสร้างของระยะยาว เช่น บ้าน เงินเก็บ กิจการ', 'ผูกเรื่องเงินกันโดยไม่มีหลักฐาน', 'ทำบัญชีและข้อตกลงเป็นลายลักษณ์อักษร'],
+  ['ความเพียร การงาน การลงแรง', 'ทำงานด้วยกันได้ผลเมื่อมีเป้าหมายร่วม', 'มีแต่เรื่องงานหรือภาระจนเหนื่อย', 'ตั้งเป้าทีละขั้น และมีเวลาพักด้วยกัน'],
+  ['ผู้ใหญ่อุปถัมภ์ ที่ปรึกษา ครู', 'ให้คำแนะนำ เปิดทาง และช่วยยามติดขัด', 'สอนหรือชี้นำมากจนอีกฝ่ายอึดอัด', 'ถามความเห็นในเรื่องสำคัญ แล้วให้เจ้าของเรื่องตัดสินใจ'],
+  ['อุปสรรค สิ่งที่ขัดกับดวง', 'เป็นกระจกให้เห็นจุดอ่อนและฝึกความอดทน', 'เข้าใจผิดง่าย ขัดใจเรื่องเล็กบ่อย', 'คุยให้ชัด อย่าเดาใจ เว้นระยะเมื่อร้อน และไม่ตัดสินคนจากตำราอย่างเดียว']
+];
+function posHtml(head, tail, i, who) {
+  const [mean, pro, con, todo] = P_POS[i];
+  return `<div class="brief"><p><b>${head}${THAKSA[i].name}${tail}</b></p><p>${THAKSA[i].name}หมายถึง${mean}</p><p><b>ข้อดี:</b> ${pro}</p><p><b>ระวัง:</b> ${con}</p><p><b>ควรทำ:</b> ${todo}</p></div>`;
+}
+$('pOut').insertAdjacentHTML('afterend', '<details><summary>ตำแหน่งทักษาทั้ง 8 คืออะไร</summary>' +
+  P_POS.map((p, i) => `<p><b>${THAKSA[i].name}:</b> ${p[0]}<br>ข้อดี: ${p[1]}<br>ระวัง: ${p[2]}<br>ควรทำ: ${p[3]}</p>`).join('') + '</details>');
+function renderPair() {
+  if (!$('birth').value || !$('pDate').value) { $('pOut').innerHTML = '<p>ใส่วันเกิดอีกฝ่ายเพื่อดูผล</p>'; return; }
+  const me = parseDate($('birth').value), you = parseDate($('pDate').value);
+  if (you.getDay() !== 3) $('pNight').checked = false;
+  const tm = $('pTime').value;
+  $('pNightRow').hidden = !(you.getDay() === 3 && !tm);
+  const born = thaiDay(you, tm, $('pNight').checked);
+  const other = cycleIndex(born.day, born.night);
+  const mine = bazi(me, $('birthTime').value), his = bazi(you, tm);
+  const good = [], bad = [];
+  const add = (v, text) => { if (v > 0) good.push(text); else if (v < 0) bad.push(text); };
+  const a = THAKSA[ringPos(other, birthIdx)], b = THAKSA[ringPos(birthIdx, other)];
+  add(a.score >= 4 ? 1 : a.score === 1 ? -1 : 0, `เขาเป็น${a.name}ของคุณ`);
+  add(b.score >= 4 ? 1 : b.score === 1 ? -1 : 0, `คุณเป็น${b.name}ของเขา`);
+  const y1 = (mine.year - 4) % 12, y2 = (his.year - 4) % 12;
+  const animal = (i) => CN_ANIMALS[i].split(' ')[0];
+  const pairName = `ปี${animal(y1)}กับปี${animal(y2)}`;
+  if (Math.abs(y1 - y2) === 6) add(-1, pairName + ' เป็นปีชงกัน');
+  else if (has(HARM, y1, y2)) add(-1, pairName + ' ตำราว่ามักขัดใจกัน (ไห่)');
+  else if (has(BZ_SIX.map((x) => [x[0], x[1]]), y1, y2)) add(1, pairName + ' เป็นคู่ฮะ');
+  else if (y1 !== y2 && BZ_TRIO.some((t) => t.slice(0, 3).includes(y1) && t.slice(0, 3).includes(y2))) add(1, pairName + ' อยู่กลุ่มซาฮะเดียวกัน');
+  const el = P_EL[(his.master - mine.master + 5) % 5];
+  add(el[0], el[1]);
+  const net = good.length - bad.length, level = net >= 2 ? 0 : net >= 0 ? 1 : 2;
+  const list = (title, items) => (items.length ? `<p><b>${title}</b></p><ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul>` : '');
+  $('pOut').innerHTML = `<div class="brief"><p class="slot-name">${['เสริมกันดี', 'กลาง ๆ ปรับเข้าหากันได้', 'มีจุดขัดกัน'][level]}</p><p>${P_TIP[$('pRel').value][level]}</p></div>` +
+    `<h2>ความหมายของตำแหน่ง</h2>${posHtml('เขาเป็น', 'ของคุณ', ringPos(other, birthIdx), 'เขา')}${posHtml('คุณเป็น', 'ของเขา', ringPos(birthIdx, other), 'คุณ')}` +
+    (born.early ? '<p class="sub">อีกฝ่ายเกิดก่อน 06:00 น. ตำราไทยนับเป็นวันก่อนหน้า</p>' : '') +
+    list('จุดหนุน', good) + list('จุดควรระวัง', bad) +
+    `<p><b>ธาตุ:</b> คุณ${CN_ELEMENTS[mine.master][0]} · เขา${CN_ELEMENTS[his.master][0]}<br>${el[1]}</p>`;
+}
+['pRel', 'pDate', 'pTime', 'pNight', 'bD', 'bM', 'bY', 'night', 'birthTime'].forEach((id) => $(id).addEventListener('change', renderPair));
+$('go').addEventListener('click', renderPair);
+renderPair();
 </script>
 </body>
 </html>
