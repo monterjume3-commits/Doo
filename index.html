@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ดูดวงไทย – ตำราทักษาและราศี</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --lacquer:#1b110f;
+  --lacquer-2:#271915;
+  --gold:#d6b25e;
+  --gold-dim:#8f7536;
+  --cinnabar:#b8371f;
+  --paper:#f2e8d2;
+  --muted:#c9bb9c;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--lacquer);color:var(--paper);
+  font-family:'Sarabun',system-ui,sans-serif;font-size:17px;line-height:1.7;
+  background-image:radial-gradient(circle at 50% -10%,#3a1d16 0,transparent 55%);
+}
+h1,h2,.slot-name{font-family:'Noto Serif Thai',serif;font-weight:700;line-height:1.35;margin:0}
+.top{text-align:center;padding:2.5rem 1rem 1rem}
+.top h1{font-size:2.4rem;color:var(--gold);letter-spacing:.02em}
+.top p{margin:.4rem 0 0;color:var(--muted)}
+main{max-width:760px;margin:0 auto;padding:1rem}
+.panel{
+  border:1px solid var(--gold-dim);outline:1px solid rgba(214,178,94,.25);outline-offset:4px;
+  background:var(--lacquer-2);padding:1.4rem 1.3rem;margin:1.6rem 0;
+}
+#chart{scroll-margin-top:4rem}
+.panel h2{font-size:1.4rem;color:var(--gold);margin-bottom:.2rem}
+.sub{color:var(--muted);font-size:.95rem;margin:.2rem 0 .8rem}
+.sr{position:absolute;left:-9999px}
+.form-row{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem}
+input[type=date],input[type=time]{
+  font:inherit;color:var(--paper);background:var(--lacquer);
+  border:1px solid var(--gold-dim);padding:.6rem .7rem;max-width:260px;color-scheme:dark;
+}
+.night label{display:flex;gap:.6rem;align-items:flex-start}
+button{
+  font:inherit;font-weight:600;background:var(--cinnabar);color:#fff;border:1px solid var(--gold);
+  padding:.65rem 1.6rem;cursor:pointer;
+}
+button:hover{background:#cf4128}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.err{color:#ff9d8a;margin:.7rem 0 0}
+.color{display:flex;align-items:center;gap:.6rem}
+.swatch{display:inline-block;width:1.1rem;height:1.1rem;border-radius:50%;border:1px solid var(--paper)}
+
+.today-grid{display:grid;grid-template-columns:minmax(0,290px) 1fr;gap:1.4rem;align-items:start}
+.wheel{
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  gap:4px;aspect-ratio:1;width:100%;
+}
+.cell{
+  border:1px solid var(--gold-dim);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;font-size:.8rem;line-height:1.25;padding:.2rem;color:var(--muted);
+}
+.cell b{font-family:'Noto Serif Thai',serif;font-size:.95rem;color:var(--paper)}
+.cell.now{background:var(--gold);color:var(--lacquer);border-color:var(--gold)}
+.cell.now b{color:var(--lacquer)}
+.cell.bad:not(.now){border-style:dashed;border-color:var(--cinnabar)}
+.cell.core{border:none;font-family:'Noto Serif Thai',serif;color:var(--gold);font-size:1.05rem}
+.slot-name{font-size:2rem;color:var(--paper)}
+.stars{color:var(--gold);letter-spacing:.15em;margin:0 0 .4rem;font-size:1.1rem}
+.pick{margin-top:1rem;display:flex;flex-direction:column;gap:.3rem}
+.week{list-style:none;margin:.8rem 0 0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.week li{border:1px solid var(--gold-dim);padding:.5rem .2rem;text-align:center;font-size:.82rem;line-height:1.3}
+.week li b{display:block;font-family:'Noto Serif Thai',serif;color:var(--paper);font-size:.95rem}
+.week li .dots{display:block;margin-top:.2rem;color:var(--gold);letter-spacing:.05em}
+.week li.bad{border-color:var(--cinnabar);border-style:dashed}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid rgba(214,178,94,.25);vertical-align:top}
+th{color:var(--gold);font-weight:600}
+tr.bad td:first-child{color:#ff9d8a}
+footer{max-width:760px;margin:2rem auto;padding:0 1rem 3rem;color:var(--muted);font-size:.85rem;text-align:center}
+@media (max-width:600px){
+  .today-grid{grid-template-columns:1fr}
+  .wheel{max-width:300px;margin:0 auto}
+  .week{grid-template-columns:repeat(4,1fr)}
+  .top h1{font-size:2rem}
+}
+
+select{
+  font:inherit;color:var(--paper);background:var(--lacquer);
+  border:1px solid var(--gold-dim);padding:.6rem .7rem;max-width:320px;color-scheme:dark;
+}
+.probe-form{margin-top:.8rem}
+#probeOut{margin-top:1.4rem;border-top:1px solid rgba(214,178,94,.25);padding-top:1rem}
+#probeOut h3{font-family:'Noto Serif Thai',serif;color:var(--gold);font-size:1.1rem;margin:1.2rem 0 .3rem}
+.why{padding-left:1.3rem;margin:.4rem 0}
+.why li{margin-bottom:.5rem}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:.2rem 0 .8rem;padding:0}
+.chips li{border:1px solid var(--gold);padding:.25rem .7rem;font-size:.9rem}
+.chips.bad li{border-color:var(--cinnabar);border-style:dashed}
+
+[hidden]{display:none!important}
+.dmy{display:grid;grid-template-columns:5rem 1fr 6.5rem;gap:6px;max-width:360px}
+.dmy select,.dmy input{min-width:0;width:100%}
+input[type=number]{font:inherit;color:var(--paper);background:var(--lacquer);border:1px solid var(--gold-dim);padding:.6rem .7rem}
+.tabs{display:flex;gap:6px;position:sticky;top:0;z-index:2;background:var(--lacquer);padding:.6rem 0}
+.tabs button{flex:1;background:transparent;color:var(--gold);padding:.5rem}
+.tabs button[aria-pressed=true]{background:var(--cinnabar);color:#fff}
+.tabs button:hover{background:var(--lacquer-2)}
+.tabs button[aria-pressed=true]:hover{background:var(--cinnabar)}
+summary{cursor:pointer;color:var(--gold);font-weight:600;padding:.3rem 0}
+.brief{border-left:4px solid var(--gold);padding:.4rem .9rem;margin:.8rem 0}
+.brief p{margin:.2rem 0}
+fieldset{border:0;padding:0;margin:0 0 1rem}
+legend{font-weight:600;color:var(--gold);padding:0}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.3rem .8rem}
+.checks label{display:flex;gap:.5rem;align-items:flex-start}
+.tabs button{padding:.5rem .2rem}
+.tabs button{white-space:nowrap;font-size:.9rem}
+.tabs{flex-wrap:wrap}
+.tabs button{flex:1 0 22%}
+.fs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:340px;margin:.6rem auto}
+.fs-grid div{border:1px solid var(--gold-dim);min-height:76px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:.82rem;line-height:1.35;padding:.2rem}
+.fs-grid div.no{border-style:dashed;border-color:var(--cinnabar)}
+@media (max-width:600px){
+  main{padding:.6rem}
+  .panel{padding:1rem .8rem;margin:1rem 0;outline:0}
+  table thead{display:none}
+  table,tbody,tr{display:block}
+  tr{padding:.5rem 0;border-bottom:1px solid rgba(214,178,94,.25)}
+  td{display:inline;border:0;padding:0 .6rem 0 0}
+  td:first-child{font-weight:600;color:var(--gold)}
+  td:last-child{display:block}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>ดูดวงไทย</h1>
+  <p>ใส่วันเกิด แล้วดูทักษา ดวงวันนี้ และราศีของคุณ</p>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="form-h">
+    <h2 id="form-h" class="sr">กรอกวันเกิด</h2>
+    <div class="form-row">
+      <span id="birthLabel">วันเกิด (ตามปฏิทิน)</span>
+      <div class="dmy" role="group" aria-labelledby="birthLabel">
+        <select id="bD" aria-label="วัน"></select>
+        <select id="bM" aria-label="เดือน"></select>
+        <input id="bY" type="number" inputmode="numeric" placeholder="ปี พ.ศ." aria-label="ปีเกิด">
+      </div>
+      <input id="birth" type="hidden">
+    </div>
+    <div class="form-row night" id="nightRow" hidden>
+      <label><input id="night" type="checkbox"> เกิดตอนกลางคืน (18:00–05:59 น.) — ถือเป็นคนเกิดวันราหู</label>
+    </div>
+    <div class="form-row">
+      <label for="birthTime">เวลาเกิด (ไม่บังคับ ใช้คำนวณลัคนา)</label>
+      <input id="birthTime" type="time">
+    </div>
+    <div class="form-row">
+      <label for="birthPlace">จังหวัดที่เกิด</label>
+      <select id="birthPlace"></select>
+    </div>
+    <div class="form-row">
+      <label for="gender">เพศกำเนิด (ใช้คำนวณวัยจร)</label>
+      <select id="gender"><option value="">ไม่ระบุ</option><option value="m">ชาย</option><option value="f">หญิง</option></select>
+    </div>
+    <button id="go" type="button">ดูดวง</button>
+    <p class="err" id="err" role="alert" hidden>กรุณาใส่วันเกิดให้ครบและถูกต้อง (ปี พ.ศ. หรือ ค.ศ.)</p>
+  </section>
+
+  <div id="result" hidden>
+    <nav class="tabs" aria-label="หมวด">
+      <button type="button" data-go="sum">สรุป</button>
+      <button type="button" data-go="today">วันนี้</button>
+      <button type="button" data-go="plan">หาฤกษ์</button>
+      <button type="button" data-go="natal">ดวงเกิด</button>
+      <button type="button" data-go="career">อาชีพ</button>
+      <button type="button" data-go="rich">เก่ง-รวย</button>
+      <button type="button" data-go="fs">ฮวงจุ้ย</button>
+    </nav>
+    <div class="panel" data-tab="sum" id="allSum"></div>
+    <div class="panel" data-tab="natal" id="chart"></div>
+    <div class="panel" data-tab="natal" id="nSum"></div>
+    <section class="panel" data-tab="natal" aria-labelledby="extra-h">
+      <details><summary id="extra-h">ลัคนาและเลขฐาน 7</summary><div id="extra"></div></details>
+    </section>
+
+    <section class="panel" data-tab="today" aria-labelledby="today-h">
+      <h2 id="today-h">ดวง<span id="tLabel">วันนี้</span></h2>
+      <p class="sub" id="tDate"></p>
+      <div class="brief">
+        <p class="slot-name" id="tSlot"></p>
+        <p class="stars" id="tStars" aria-hidden="true"></p>
+        <p><b>ควรทำ:</b> <span id="tDo"></span></p>
+        <p><b>ควรเลี่ยง:</b> <span id="tDont"></span></p>
+      </div>
+      <details><summary>ดูรายละเอียด</summary>
+      <div class="today-grid">
+        <div class="wheel" id="wheel" role="img" aria-label="ตารางทักษา"></div>
+        <div class="reading">
+          <p id="tText"></p>
+          <p class="sub" id="tMeaning"></p>
+        </div>
+      </div>
+      </details>
+      <div class="pick">
+        <label for="other">ดูวันอื่น</label>
+        <input id="other" type="date">
+      </div>
+    </section>
+
+    <section class="panel" data-tab="today" aria-labelledby="week-h">
+      <h2 id="week-h">7 วันข้างหน้า</h2>
+      <ol class="week" id="week"></ol>
+    </section>
+
+    <section class="panel" data-tab="plan" aria-labelledby="probe-h">
+      <h2 id="probe-h">หยั่งเชิง</h2>
+      <p class="sub">เลือกเรื่องที่อยากรู้ แล้วดูว่าวันไหนเหมาะ พร้อมเหตุผลทีละขั้น</p>
+      <div class="probe-form">
+        <div class="form-row">
+          <label for="qTopic">เรื่องที่จะทำ</label>
+          <select id="qTopic">
+            <option value="work">งาน / อาชีพ</option>
+            <option value="money">เงิน / การลงทุน</option>
+            <option value="love">ความรัก / ความสัมพันธ์</option>
+            <option value="health">สุขภาพ</option>
+            <option value="decide">ตัดสินใจเรื่องใหญ่ / เซ็นสัญญา</option>
+            <option value="travel">เดินทาง</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="qDate">วันที่จะทำ</label>
+          <input id="qDate" type="date">
+        </div>
+        <div class="form-row">
+          <label for="qOther">วันเกิดอีกฝ่าย (ไม่บังคับ เช่น คู่ เจ้านาย หุ้นส่วน)</label>
+          <input id="qOther" type="date">
+        </div>
+        <div class="form-row night">
+          <label><input id="qNight" type="checkbox"> จะทำหลัง 18:00 น. (มีผลเฉพาะวันพุธ นับเป็นราหู)</label>
+        </div>
+        <button id="probe" type="button">วิเคราะห์</button>
+      </div>
+      <div id="probeOut" hidden>
+        <p class="slot-name" id="pVerdict"></p>
+        <p class="stars" id="pStars" aria-hidden="true"></p>
+        <p class="brief" id="pBrief"></p>
+        <h3>30 วันนับจากวันที่เลือก</h3>
+        <p class="sub">วันที่เหมาะที่สุด</p>
+        <ul class="chips" id="pBest"></ul>
+        <p class="sub">วันที่ควรเลี่ยง</p>
+        <ul class="chips bad" id="pAvoid"></ul>
+        <p class="sub" id="pNote"></p>
+        <details><summary>ดูที่มาของคำตอบ</summary><ol class="why" id="pWhy"></ol></details>
+      </div>
+    </section>
+
+    <section class="panel" data-tab="natal"><details><summary>มหาทักษา (ดาวเสวยอายุ)</summary><div id="age"></div></details></section>
+    <section class="panel" data-tab="natal"><details><summary>เรือนชะตา 12 ภพ</summary><div id="houses"></div></details></section>
+    <section class="panel" data-tab="plan"><details><summary>ขั้นสูง: ทดสอบน้ำหนักย้อนหลัง</summary>
+      <p class="sub">ใส่เหตุการณ์จริงที่รู้ผลแล้ว ระบบจะนับว่าน้ำหนักชุดไหนตรงกี่ครั้ง (คะแนน 3 ขึ้นไป = ทายว่าดี)</p>
+      <div class="form-row"><label for="evDate">วันที่เกิดเหตุการณ์</label><input id="evDate" type="date"></div>
+      <div class="form-row"><label for="evTopic">เรื่อง</label><select id="evTopic">
+            <option value="work">งาน / อาชีพ</option>
+            <option value="money">เงิน / การลงทุน</option>
+            <option value="love">ความรัก / ความสัมพันธ์</option>
+            <option value="health">สุขภาพ</option>
+            <option value="decide">ตัดสินใจเรื่องใหญ่ / เซ็นสัญญา</option>
+            <option value="travel">เดินทาง</option>
+          </select></div>
+      <div class="form-row"><label for="evGood">ผลจริง</label><select id="evGood"><option value="1">ดี</option><option value="0">ร้าย</option></select></div>
+      <button id="evAdd" type="button">เพิ่ม</button> <button id="evClear" type="button">ล้างทั้งหมด</button>
+      <ul id="evList"></ul><div id="evOut"></div>
+      <div class="form-row"><label for="weights">น้ำหนักที่ใช้ในหยั่งเชิง</label><select id="weights"><option value="base">ค่าปัจจุบัน</option><option value="thaksa">เน้นทักษา</option><option value="transit">เน้นดาวจร</option><option value="house">เน้นเรือน</option></select></div>
+    </details></section>
+
+    <section class="panel" data-tab="natal" aria-labelledby="table-h">
+      <details><summary id="table-h">แต่ละวันเหมาะทำอะไร</summary>
+      <table id="thaksa">
+        <thead><tr><th>วัน</th><th>ระดับ</th><th>คำแนะนำ</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </details>
+    </section>
+    <div class="panel" data-tab="rich" id="rich"></div>
+    <section class="panel" data-tab="fs" aria-labelledby="fs-h">
+      <h2 id="fs-h">ฮวงจุ้ยส่วนตัว</h2>
+      <div class="form-row"><label for="door">ประตูหน้าบ้านหันออกทิศไหน (ยืนในบ้านแล้วหันออก ใช้เข็มทิศมือถือ)</label><select id="door"></select></div>
+      <h2>เข็มทิศ</h2>
+      <button type="button" id="cpStart">เปิดเข็มทิศ</button>
+      <svg id="cpSvg" viewBox="0 0 200 210" style="width:100%;max-width:280px;display:block;margin:.6rem auto" role="img" aria-label="หน้าปัดเข็มทิศ"></svg>
+      <p class="slot-name" id="cpOut" style="text-align:center;font-size:1.4rem">–</p>
+      <p class="sub" id="cpMsg" aria-live="polite">ถือมือถือแนวราบ ให้หัวเครื่องชี้ไปทางที่อยากวัด อยู่ห่างโลหะและเครื่องใช้ไฟฟ้า</p>
+      <button type="button" id="cpDoor" disabled>ใช้ทิศนี้เป็นทิศประตูบ้าน</button>
+      <div id="fs"></div>
+    </section>
+    <section class="panel" id="career" data-tab="career">
+      <h2>เส้นทางอาชีพ</h2>
+      <div class="brief" id="cSum" aria-live="polite"></div>
+      <div class="form-row"><label for="cNow">ตอนนี้ทำอะไร</label>
+        <select id="cNow"><option value="">ยังไม่แน่ใจ / กำลังหาทาง</option><option value="employee">พนักงานบริษัท</option><option value="business">ค้าขาย / ธุรกิจ</option><option value="free">ฟรีแลนซ์</option><option value="gov">ราชการ</option><option value="student">นักเรียน / นักศึกษา</option></select></div>
+      <fieldset><legend>ทำอะไรแล้วลืมเวลา</legend><div class="checks" id="like"></div></fieldset>
+      <fieldset><legend>คนอื่นชอบให้ช่วยเรื่องอะไร</legend><div class="checks" id="help"></div></fieldset>
+      <fieldset><legend>งานแบบไหนที่ไม่อยากทำ</legend><div class="checks" id="no"></div></fieldset>
+      <details><summary>ดวงกับคำตอบตรงกันแค่ไหน</summary><div id="cWhy"></div></details>
+      <p class="sub">ใช้เป็นไอเดียสำหรับลองดู คุณเป็นคนตัดสินใจเอง</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>เนื้อหาจัดทำเพื่อความบันเทิงและเป็นแนวทางตามตำราโบราณ ไม่ใช่คำแนะนำทางการแพทย์ การเงิน หรือกฎหมาย</p>
+</footer>
+<script>
+'use strict';
+/* ธาตุและนักษัตรจีนจากปีเกิด: ตัดปีที่วันลี่ชุน (ประมาณ 4 ก.พ.) ไม่นำไปรวมกับคะแนนไทย */
+const CN_ELEMENTS = [
+  ['ไม้', 'ชอบเรียนรู้และเติบโต มีน้ำใจ', 'ระวังดื้อ ไม่ค่อยยอมเปลี่ยนใจ'],
+  ['ไฟ', 'กระตือรือร้น กล้าแสดงออก', 'ระวังใจร้อน'],
+  ['ดิน', 'หนักแน่น เชื่อใจได้', 'ระวังคิดมากและเปลี่ยนแปลงช้า'],
+  ['ทอง', 'มีระเบียบ ตัดสินใจเด็ดขาด', 'ระวังเข้มงวดเกินไป'],
+  ['น้ำ', 'ปรับตัวเก่ง ช่างคิด', 'ระวังลังเล']
+];
+const CN_ANIMALS = ['ชวด (หนู)', 'ฉลู (วัว)', 'ขาล (เสือ)', 'เถาะ (กระต่าย)', 'มะโรง (มังกร)', 'มะเส็ง (งู)', 'มะเมีย (ม้า)', 'มะแม (แพะ)', 'วอก (ลิง)', 'ระกา (ไก่)', 'จอ (หมา)', 'กุน (หมู)'];
+const cnYear = (d) => d.getFullYear() - (d.getMonth() === 0 || (d.getMonth() === 1 && d.getDate() < 4) ? 1 : 0);
+
+/* ปาจื้อ (สี่เสา): ปีและเดือนตัดตามลองจิจูดอาทิตย์ (สารท), เวลาไทย UTC+7, เปลี่ยนวันที่ 23:00 */
+const BZ_STEMS = '甲乙丙丁戊己庚辛壬癸', BZ_BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
+const BZ_BRANCH_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
+function sunLong(ms) {
+  const d = ms / 86400000 + 2440587.5 - 2451545, r = Math.PI / 180;
+  const g = (357.529 + 0.98560028 * d) * r;
+  return (((280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) % 360) + 360) % 360;
+}
+function bazi(birth, hhmm) {
+  const [h, mi] = hhmm ? hhmm.split(':').map(Number) : [12, 0];
+  const Y = birth.getFullYear(), M = birth.getMonth(), D = birth.getDate();
+  const lon = sunLong(Date.UTC(Y, M, D, h - 7, mi));
+  const year = Y - (M < 2 && lon < 315 ? 1 : 0);
+  const ys = (year - 4) % 10, mon = Math.floor(((lon + 45) % 360) / 30);
+  const jdn = Math.floor(Date.UTC(Y, M, D) / 86400000) + 2440588 + (hhmm && h === 23 ? 1 : 0);
+  const day = (jdn + 49) % 60, hb = Math.floor((h + 1) / 2) % 12;
+  const pillars = [
+    ['ปี', ys, (year - 4) % 12],
+    ['เดือน', (ys % 5 * 2 + 2 + mon) % 10, (mon + 2) % 12],
+    ['วัน', day % 10, day % 12]
+  ];
+  if (hhmm) pillars.push(['ยาม', (day % 5 * 2 + hb) % 10, hb]);
+  const count = [0, 0, 0, 0, 0];
+  pillars.forEach(([, s, b]) => { count[Math.floor(s / 2)]++; count[BZ_BRANCH_EL[b]]++; });
+  return { year, pillars, count, master: Math.floor((day % 10) / 2) };
+}
+/* ราศีแฝง (ก้านฟ้าในกิ่งดิน) เรียงตามกิ่ง 子..亥 ตัวแรกคือตัวหลัก */
+const BZ_HIDDEN = [[9], [5, 9, 7], [0, 2, 4], [1], [4, 1, 9], [2, 6, 4], [3, 5], [5, 3, 1], [6, 8, 4], [7], [4, 7, 3], [8, 0]];
+/* กลุ่มสัมพันธ์กับดิถี: 0 พวกเดียวกัน, 1 ดิถีให้กำเนิด, 2 ดิถีพิฆาต, 3 พิฆาตดิถี, 4 ให้กำเนิดดิถี */
+const BZ_GOD = [
+  { name: 'เพื่อน', self: 'พึ่งตัวเองได้ มีความเป็นตัวของตัวเองสูง', work: 'เหมาะกับงานอิสระหรืองานทีมที่มีส่วนเป็นเจ้าของ', money: 'ระวังเงินรั่วไปกับเพื่อนหรือหุ้นส่วน ควรตกลงเป็นลายลักษณ์อักษร', love: 'ต้องการความเท่าเทียม ระวังการเอาชนะกัน' },
+  { name: 'ผลงาน', self: 'ช่างคิด สร้างสรรค์ กล้าแสดงออก', work: 'เหมาะกับงานสร้างสรรค์ สอน ขาย หรือทำคอนเทนต์', money: 'รายได้มาจากฝีมือและผลงาน ยิ่งลงมือยิ่งได้', love: 'เอาใจใส่เก่ง ระวังคำพูดตรงเกินไป' },
+  { name: 'โชคลาภ', self: 'มองเรื่องจริงจับต้องได้ จัดการเก่ง', work: 'เหมาะกับค้าขาย การเงิน และงานบริหารทรัพยากร', money: 'มีช่องทางหาเงิน แต่ควรกันเงินสำรองก่อนลงทุน', love: 'ดูแลด้วยการกระทำ ระวังให้เวลากับงานมากเกินไป' },
+  { name: 'อำนาจ', self: 'มีวินัย รับผิดชอบ ใส่ใจชื่อเสียง', work: 'เหมาะกับราชการ งานบริหาร หรืองานที่มีระเบียบชัดเจน', money: 'มั่นคงจากรายได้ประจำมากกว่าการเสี่ยงโชค', love: 'จริงจังกับความสัมพันธ์ ระวังกดดันตัวเองและคู่' },
+  { name: 'อุปถัมภ์', self: 'ใฝ่รู้ สุขุม มักมีผู้ใหญ่ช่วยเหลือ', work: 'เหมาะกับวิชาการ การศึกษา ที่ปรึกษา และงานค้นคว้า', money: 'ได้ดีจากความรู้และใบรับรอง ไม่ควรรีบรวย', love: 'ต้องการความเข้าใจ ระวังคิดมากและรอให้อีกฝ่ายเริ่ม' }
+];
+/* วิธีเสริม เรียงตามธาตุ ไม้ ไฟ ดิน ทอง น้ำ */
+const BZ_BOOST = [
+  ['เขียว', 'ตะวันออก', 'ปลูกต้นไม้ อ่านหนังสือ เรียนเรื่องใหม่', 'การศึกษา สิ่งพิมพ์ เกษตร เฟอร์นิเจอร์'],
+  ['แดง ส้ม ชมพู', 'ใต้', 'รับแดดเช้า ออกกำลังกาย พบปะผู้คน', 'สื่อ อาหาร พลังงาน เทคโนโลยี'],
+  ['เหลือง น้ำตาล', 'กลางบ้านหรือตะวันตกเฉียงใต้', 'จัดบ้านให้เป็นระเบียบ ทำกิจวัตรสม่ำเสมอ', 'อสังหาริมทรัพย์ ก่อสร้าง เกษตร คลังสินค้า'],
+  ['ขาว ทอง เงิน', 'ตะวันตก', 'ทิ้งของที่ไม่ใช้ ตั้งกติกาและกำหนดส่งให้ตัวเอง', 'การเงิน กฎหมาย เครื่องจักร โลหะ'],
+  ['ดำ น้ำเงิน', 'เหนือ', 'ดื่มน้ำให้พอ พักผ่อน มีเวลาเงียบคิดทบทวน', 'ขนส่ง ท่องเที่ยว การค้า การสื่อสาร']
+];
+/* ฤดูกาล: ว่าง(旺) เซียง(相) ฮิว(休) ชิ่ว(囚) ซี่(死) เรียงตามระยะธาตุจากธาตุประจำเดือน */
+const BZ_SEASON = [1.5, 1.2, 0.6, 0.8, 1], BZ_SEASON_NAME = ['รุ่งเรือง', 'ส่งเสริม', 'ถูกข่ม', 'ติดขัด', 'พัก'];
+const BZ_SIX = [[0, 1, 2], [2, 11, 0], [3, 10, 1], [4, 9, 3], [5, 8, 4], [6, 7, 2]];
+const BZ_TRIO = [[8, 0, 4, 4], [11, 3, 7, 0], [2, 6, 10, 1], [5, 9, 1, 3]];
+const BZ_STEMCOMB = [2, 3, 4, 0, 1]; // 甲己 乙庚 丙辛 丁壬 戊癸
+function baziLinks(pillars) {
+  const list = [], bonus = [0, 0, 0, 0, 0], hit = new Set(), name = (i) => CN_ELEMENTS[i][0];
+  const ch = (i) => BZ_BRANCHES[pillars[i][2]];
+  for (let i = 0; i < pillars.length; i++) for (let j = i + 1; j < pillars.length; j++) {
+    const [, s1, b1] = pillars[i], [, s2, b2] = pillars[j], w = j - i === 1 ? 1 : 0.5;
+    const where = `เสา${pillars[i][0]}–${pillars[j][0]}`;
+    if (Math.abs(b1 - b2) === 6) { hit.add(i).add(j); list.push(`ชง ${ch(i)}${ch(j)} (${where}): เรื่องของสองเสานี้มักเปลี่ยนแปลงหรือขัดกัน`); }
+    const six = BZ_SIX.find(([x, y]) => (x === b1 && y === b2) || (x === b2 && y === b1));
+    if (six) { bonus[six[2]] += 0.5 * w; list.push(`ลักฮะ ${ch(i)}${ch(j)} (${where}): โน้มไปทางธาตุ${name(six[2])}`); }
+    if (Math.abs(s1 - s2) === 5) { const e = BZ_STEMCOMB[Math.min(s1, s2)]; list.push(`ราศีบนฮะ ${BZ_STEMS[s1]}${BZ_STEMS[s2]} (${where}): โน้มไปทางธาตุ${name(e)} (ยังไม่นับว่าแปรธาตุ)`); }
+  }
+  const have = new Set(pillars.map((p) => p[2]));
+  BZ_TRIO.forEach(([a, m, c, e]) => {
+    const n = [a, m, c].filter((x) => have.has(x));
+    if (n.length === 3 || (n.length === 2 && have.has(m))) {
+      bonus[e] += n.length === 3 ? 1.5 : 0.75;
+      list.push(`${n.length === 3 ? 'ซาฮะครบ' : 'กึ่งซาฮะ'} ${n.map((x) => BZ_BRANCHES[x]).join('')}: เสริมธาตุ${name(e)}`);
+    }
+  });
+  return { list, bonus, hit };
+}
+function baziLuck(birth, hhmm, b, male) {
+  const [h, mi] = hhmm ? hhmm.split(':').map(Number) : [12, 0];
+  const t0 = Date.UTC(birth.getFullYear(), birth.getMonth(), birth.getDate(), h - 7, mi);
+  const term = (t) => Math.floor(((sunLong(t) + 45) % 360) / 30);
+  const fwd = (b.pillars[0][1] % 2 === 0) === male, step = (fwd ? 1 : -1) * 3600000;
+  let t = t0;
+  while (term(t) === term(t0)) t += step;
+  const start = Math.abs(t - t0) / 86400000 / 3;
+  const [, ms, mb] = b.pillars[1];
+  const list = Array.from({ length: 8 }, (_, i) => {
+    const k = (i + 1) * (fwd ? 1 : -1);
+    return { age: start + i * 10, stem: (ms + k + 100) % 10, branch: (mb + k + 96) % 12 };
+  });
+  return { fwd, start, list };
+}
+function baziRate(stem, br, a, b) {
+  const n = [Math.floor(stem / 2), BZ_BRANCH_EL[br]].filter((e) => a.good.includes(e)).length;
+  const clash = b.pillars.filter((p) => Math.abs(p[2] - br) === 6).map((p) => p[0]);
+  return ['ควรประคองตัว', 'ปานกลาง', 'จังหวะหนุน'][n] + (clash.length ? ` · ชงเสา${clash.join(', ')}${clash.includes('วัน') ? ' (ใส่ใจเรื่องตัวเองและคู่)' : clash.includes('เดือน') ? ' (ใส่ใจเรื่องงาน)' : ''}` : '');
+}
+function baziAnalyze(b) {
+  const score = [0, 0, 0, 0, 0];
+  const links = baziLinks(b.pillars), S = BZ_BRANCH_EL[b.pillars[1][2]];
+  b.pillars.forEach(([label, stem, br], i) => {
+    if (label !== 'วัน') score[Math.floor(stem / 2)] += 1;
+    BZ_HIDDEN[br].forEach((h, k) => { score[Math.floor(h / 2)] += [1, 0.5, 0.3][k] * (label === 'เดือน' ? 2 : 1) * (links.hit.has(i) ? 0.7 : 1); });
+  });
+  score.forEach((x, e) => { score[e] = (x + links.bonus[e]) * BZ_SEASON[(e - S + 5) % 5]; });
+  const m = b.master, total = score.reduce((a, x) => a + x, 0);
+  const ratio = (score[m] + score[(m + 4) % 5]) / total, strong = ratio >= 0.5;
+  let good = (strong ? [1, 2, 3] : [4, 0]).map((r) => (m + r) % 5);
+  // ไม่แนะนำให้เสริมธาตุที่มีมากอยู่แล้ว (25% ขึ้นไป) ถ้ามากทุกตัวให้เลือกตัวที่น้อยที่สุด
+  const few = good.filter((e) => score[e] / total < 0.25);
+  good = few.length ? few : [good.reduce((x, e) => (score[e] < score[x] ? e : x))];
+  const gods = [0, 1, 2, 3, 4].map((r) => score[(m + r) % 5]);
+  return { score, total, ratio, strong, good, top: gods.indexOf(Math.max(...gods)) };
+}
+function baziExtraHtml(b) {
+  const a = baziAnalyze(b), name = (i) => CN_ELEMENTS[i][0], g = BZ_GOD[a.top];
+  const hidden = b.pillars.map(([label, , br]) => `<li>เสา${label} ${BZ_BRANCHES[br]}: ${BZ_HIDDEN[br].map((h) => `${BZ_STEMS[h]} ${name(Math.floor(h / 2))} (${BZ_GOD[(Math.floor(h / 2) - b.master + 5) % 5].name})`).join(', ')}</li>`).join('');
+  return `<h2>ราศีแฝง</h2><p>อักษรล่างแต่ละตัวมีธาตุซ่อนอยู่ข้างใน ตัวแรกมีน้ำหนักมากที่สุด คำในวงเล็บคือบทบาทต่อตัวคุณ: เพื่อน = ตัวเองและคู่แข่ง, ผลงาน = ความคิดและการแสดงออก, โชคลาภ = เงิน, อำนาจ = หน้าที่, อุปถัมภ์ = ความรู้และคนช่วย</p><ul>${hidden}</ul>
+    <h2>คำทำนายปาจื้อ</h2><p>“ดิถีแข็ง” คือมีแรงในตัวมาก ควรใช้ออกไป “ดิถีอ่อน” คือควรเติมแรงก่อน “แรงหนุน” คือสัดส่วนธาตุตัวคุณรวมกับธาตุที่ช่วยคุณ เกิน 50% นับว่าแข็ง</p>
+    <p><b>ดิถี${name(b.master)} ${a.strong ? 'ค่อนข้างแข็ง' : 'ค่อนข้างอ่อน'}</b> (แรงหนุน ${Math.round(a.ratio * 100)}%) พลังเด่นคือ${g.name}</p>
+    <p class="sub">เป็นการวิเคราะห์แบบย่อจากสัดส่วนธาตุ คิดฤดูกาล การชง และการฮะด้วยค่าน้ำหนักโดยประมาณ ซินแสแต่ละสำนักอาจอ่านต่างกัน</p>`;
+}
+
+const BZ_LIKE = ['ต้นไม้ ที่ชอบเติบโต', 'ไฟ ที่ให้ความสว่างและความอบอุ่น', 'แผ่นดิน ที่เป็นที่พึ่งได้', 'โลหะ ที่คมและชัดเจน', 'สายน้ำ ที่ไหลปรับตามทาง'];
+function tenYearNow(birth, hhmm, b) {
+  if (!$('gender').value) return '';
+  const age = (Date.now() - birth) / 31556952000;
+  const x = baziLuck(birth, hhmm, b, $('gender').value === 'm').list.find((p) => age >= p.age && age < p.age + 10);
+  return x ? `<p><b>ช่วง 10 ปีนี้:</b> ${baziRate(x.stem, x.branch, baziAnalyze(b), b)}</p>` : '';
+}
+
+const BZ_AREA = { ปี: 'ครอบครัวเดิม วัยเด็ก และสังคมรอบตัว', เดือน: 'พ่อแม่ พี่น้อง และการงาน', วัน: 'ตัวคุณและคู่ครอง', ยาม: 'ลูก ผลงาน และชีวิตช่วงปลาย' };
+const BZ_ROLE = ['ตัวตน เพื่อน และการแข่งขัน', 'ความคิดสร้างสรรค์ การพูด และผลงาน', 'เงิน ทรัพย์สิน และการจัดการ', 'หน้าที่ กฎระเบียบ และตำแหน่ง', 'ความรู้ ผู้ใหญ่ และการสนับสนุน'];
+const BZ_EXAMPLE = ['เช่น อยากทำเองตัดสินเอง มีเพื่อนร่วมงานหรือคู่แข่งเข้ามาเกี่ยวบ่อย', 'เช่น คิดไอเดียใหม่ สอนคนอื่น เขียนหรือทำคลิป', 'เช่น หารายได้ ดูแลงบ ซื้อขาย จัดการของในบ้าน', 'เช่น งานมีกำหนดส่ง มีหัวหน้าตรวจ ต้องรักษากติกา', 'เช่น เรียนเพิ่ม อ่านตำรา มีครูหรือผู้ใหญ่ช่วยแนะนำ'];
+function baziMoreHtml(birth, hhmm) {
+  const b = bazi(birth, hhmm), a = baziAnalyze(b), name = (i) => CN_ELEMENTS[i][0];
+  const role = (e) => (e - b.master + 5) % 5, S = BZ_BRANCH_EL[b.pillars[1][2]];
+  const pillars = b.pillars.map(([p, st, br]) => {
+    const up = p === 'วัน' ? 'ตัวคุณเอง' : BZ_ROLE[role(Math.floor(st / 2))];
+    return `<li><b>เสา${p}</b> บอกเรื่อง${BZ_AREA[p]}<br>ที่แสดงออกชัด: ${up}<br>ที่ซ่อนอยู่: ${BZ_HIDDEN[br].map((h) => BZ_ROLE[role(Math.floor(h / 2))]).join(' / ')}</li>`;
+  }).join('');
+  const elements = a.score.map((x, e) => {
+    const pct = Math.round(x / a.score.reduce((m, n) => m + n, 0) * 100);
+    return `<li><b>ธาตุ${name(e)} ${pct}%</b> (${pct >= 30 ? 'มาก' : pct >= 12 ? 'พอดี' : 'น้อย'}) หมายถึง${BZ_ROLE[role(e)]}<br>${BZ_EXAMPLE[role(e)]}<br>${a.good.includes(e) ? '<b>ควรเสริม</b>' : pct >= 30 ? 'มีมากแล้ว ไม่ต้องเสริมเพิ่ม' : ''}</li>`;
+  }).join('');
+  const links = baziLinks(b.pillars).list.map((t) => {
+    const head = t.split(':')[0], isStem = t.startsWith('ราศีบน'), chars = isStem ? BZ_STEMS : BZ_BRANCHES;
+    const who = b.pillars.filter((x) => head.includes(chars[x[isStem ? 1 : 2]]));
+    const about = who.map(([p]) => `เสา${p} (${BZ_AREA[p]})`).join(' กับ ');
+    if (t.startsWith('ชง')) return `<li><b>ขัดกัน:</b> ${about}<br>สองเรื่องนี้อาจดึงกันคนละทาง ลองแบ่งเวลาและคุยกันให้ชัด</li>`;
+    const e = CN_ELEMENTS.findIndex((x) => t.includes('ธาตุ' + x[0]));
+    const effect = ['เป็นธาตุเดียวกับคุณ จึงช่วยเพิ่มแรง', 'เป็นธาตุที่คุณส่งออกไป จึงต้องลงแรง', 'เป็นธาตุที่คุณคุมได้ เกี่ยวกับเงินและการจัดการ', 'เป็นธาตุที่คุมคุณ เกี่ยวกับหน้าที่และแรงกดดัน', 'เป็นธาตุที่หนุนคุณ จึงช่วยเติมแรง'][role(e)];
+    return `<li><b>เข้ากันได้:</b> ${about}<br>สองเรื่องนี้มักส่งเสริมกัน และเพิ่มธาตุ${name(e)} ซึ่ง${effect}</li>`;
+  }).join('');
+  let luck = '<p>เลือกเพศกำเนิดในฟอร์มเพื่อดูช่วงชีวิตทีละ 10 ปี</p>';
+  if ($('gender').value) {
+    luck = '<ul>' + baziLuck(birth, hhmm, b, $('gender').value === 'm').list.map((x) => {
+      const age = (Date.now() - birth) / 31556952000, now = age >= x.age && age < x.age + 10;
+      return `<li${now ? ' style="color:var(--gold)"' : ''}><b>อายุ ${Math.floor(x.age)}–${Math.floor(x.age) + 9} ปี${now ? ' (ตอนนี้)' : ''}:</b> เรื่องเด่นคือ${BZ_ROLE[role(Math.floor(x.stem / 2))]}<br>${baziRate(x.stem, x.branch, a, b)}</li>`;
+    }).join('') + '</ul>';
+  }
+  return `<h2>สี่เสาบอกอะไร</h2><ul>${pillars}</ul>
+    <h2>ธาตุแต่ละตัวหมายถึงอะไร</h2><p class="sub">เปอร์เซ็นต์คือส่วนแบ่ง ทั้ง 5 ธาตุรวมกันประมาณ 100%</p><ul>${elements}</ul>
+    <h2>เดือนที่เกิดมีผลอย่างไร</h2><p>${[
+      `คุณเกิดในช่วงที่ธาตุของคุณแรงพอดี จึงมีแรงในตัวมาก ลงมือทำเองได้`,
+      `คุณเกิดในช่วงธาตุ${name(S)}ซึ่งหนุนคุณ เหมือนมีคนช่วยเติมแรง`,
+      `คุณเกิดในช่วงธาตุ${name(S)}ซึ่งกดธาตุ${name(b.master)}ของคุณ แรงในตัวจึงลดลง อาจเหนื่อยหรือกดดันง่าย ควรพักและหาคนช่วย`,
+      `คุณเกิดในช่วงธาตุ${name(S)}ซึ่งคุณต้องออกแรงคุม จึงทำได้แต่เหนื่อย ควรทำทีละเรื่อง`,
+      `คุณเกิดในช่วงที่แรงของคุณไหลไปสร้างธาตุ${name(S)} จึงให้คนอื่นเยอะ อย่าลืมพัก`
+    ][(b.master - S + 5) % 5]}</p>
+    <p class="sub">นี่คือผลจากเดือนเกิดอย่างเดียว ภาพรวมให้ดูที่ “สรุปดวงของคุณ”</p>
+    <h2>เรื่องในชีวิตที่ขัดกันหรือช่วยกัน</h2>${links ? `<ul>${links}</ul>` : '<p>ไม่พบการชงหรือฮะในพื้นดวง</p>'}
+    <h2>ช่วงชีวิตทีละ 10 ปี</h2>${luck}
+    <h2>วิธีเสริมทั้งหมด</h2>${a.good.map((e) => `<p><b>ธาตุ${name(e)}</b><br>สี: ${BZ_BOOST[e][0]}<br>ทิศ: ${BZ_BOOST[e][1]}<br>ทำ: ${BZ_BOOST[e][2]}<br>สายงาน: ${BZ_BOOST[e][3]}</p>`).join('')}`;
+}
+
+const BZ_STEM_TH = ['กะ', 'อิก', 'เปี้ย', 'เต็ง', 'โบ่ว', 'กี้', 'แก', 'ซิง', 'หยิม', 'กุ่ย'];
+const PL = [['อาทิตย์', 'ตัวตน'], ['จันทร์', 'อารมณ์'], ['อังคาร', 'ความกล้า'], ['พุธ', 'การพูดและคิด'], ['พฤหัสบดี', 'ความรู้และโชค'], ['ราหู', 'ความอยากและเรื่องไม่คาดคิด'], ['ศุกร์', 'ความรักและเงิน'], ['เสาร์', 'ความอดทนและภาระ']];
+/* เลขดาวแบบผังไทย เรียงตามดัชนีวงทักษา: อา จ อัง พุธ พฤ ราหู ศุกร์ เสาร์ */
+const PL_NUM = ['๑', '๒', '๓', '๔', '๕', '๘', '๖', '๗'];
+/* รูปดวงจันทร์ตามมุมห่างจากอาทิตย์ (มองจากไทย ข้างขึ้นสว่างด้านขวาโดยประมาณ) */
+function moonSvg(e) {
+  const c = Math.cos(e * Math.PI / 180), rx = (40 * Math.abs(c)).toFixed(2), wax = e < 180;
+  const outer = wax ? 1 : 0, inner = (c > 0) === wax ? 0 : 1;
+  return `<svg viewBox="0 0 100 100" style="width:120px;display:block;margin:.5rem auto" role="img" aria-label="ดวงจันทร์คืนเกิด"><circle cx="50" cy="50" r="40" fill="#3a3040" stroke="#d6b25e"/><path d="M50 10 A40 40 0 0 ${outer} 50 90 A${rx} 40 0 0 ${inner} 50 10Z" fill="#f2e8d2"/></svg>`;
+}
+function birthChartHtml(birth, tm, lagna) {
+  const pos = planetsSid(birth, tm ? Number(tm.slice(0, 2)) + Number(tm.slice(3)) / 60 : 12);
+  const e = (pos[1] - pos[0] + 360) % 360, t = Math.floor(e / 12);
+  const side = t < 15 ? 'ข้างขึ้น' : 'ข้างแรม', kham = t % 15 + 1;
+  const lit = Math.round((1 - Math.cos(e * Math.PI / 180)) / 2 * 100);
+  /* เมษอยู่บน นับทวนเข็มนาฬิกา แบบผังดวงไทย */
+  const xy = (i, r) => { const a = (90 + i * 30) * Math.PI / 180; return [150 + r * Math.cos(a), 150 - r * Math.sin(a)]; };
+  const txt = (x, y, v, size, fill) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${size}" fill="${fill || 'currentColor'}">${v}</text>`;
+  let svg = '<circle cx="150" cy="150" r="145" fill="none" stroke="#d6b25e"/><circle cx="150" cy="150" r="105" fill="none" stroke="#d6b25e" opacity=".5"/><circle cx="150" cy="150" r="45" fill="none" stroke="#d6b25e"/>';
+  ZOD.forEach((z, i) => {
+    const [x1, y1] = xy(i - 0.5, 45), [x2, y2] = xy(i - 0.5, 145);
+    svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d6b25e" opacity=".5"/>` + txt(...xy(i, 125), z, 12, '#c9bb9c');
+    const here = pos.map((d, k) => (Math.floor(d / 30) === i ? PL_NUM[k] : '')).filter(Boolean);
+    if (lagna && lagna.i === i) here.unshift('ลั');
+    const [x, y] = xy(i, 76), rows = Math.ceil(here.length / 2);
+    here.forEach((v, k) => {
+      const alone = k === here.length - 1 && k % 2 === 0;
+      svg += txt(x + (alone ? 0 : k % 2 ? 9 : -9), y + (Math.floor(k / 2) - (rows - 1) / 2) * 17, v, 17);
+    });
+  });
+  svg += txt(150, 140, side, 14) + txt(150, 162, `${kham} ค่ำ`, 14);
+  const where = (d) => `ราศี${ZOD[Math.floor(d / 30)]} ${Math.floor(d % 30)}°`;
+  return `<h2>ข้างขึ้นข้างแรมคืนเกิด</h2>${moonSvg(e)}
+    <p style="text-align:center"><b>${side} ${kham} ค่ำ</b><br>ดวงจันทร์สว่างประมาณ ${lit}%</p>
+    <p>${t < 15 ? 'ดวงจันทร์กำลังสว่างขึ้น ตำรามักอ่านว่าชอบเริ่มและขยาย' : 'ดวงจันทร์กำลังมืดลง ตำรามักอ่านว่าชอบทบทวนและเก็บรายละเอียด'}</p>
+    <h2>ผังดวงดาวตอนเกิด (Birth chart)</h2>
+    <svg viewBox="0 0 300 300" style="width:100%;max-width:420px;display:block;margin:auto" role="img" aria-label="ผังดวงเกิด">${svg}</svg>
+    <p class="sub">เลขในผังคือดาว${lagna ? ' และ “ลั” คือลัคนา' : ''} เมษอยู่บนสุด นับทวนเข็มนาฬิกา</p>
+    <ul>${lagna ? `<li><b>ลั ลัคนา</b> ${where(lagna.i * 30 + lagna.deg)}: บุคลิกที่คนเห็น</li>` : ''}${pos.map((d, k) => `<li><b>${PL_NUM[k]} ${PL[k][0]}</b> ${where(d)}: เรื่อง${PL[k][1]}</li>`).join('')}</ul>
+    <p class="sub">คำนวณแบบนิรายนะโดยประมาณ ค่ำอาจต่างจากปฏิทินไทย 1–2 วัน${tm ? '' : ' และยังไม่มีเวลาเกิด จึงใช้เที่ยงวันและไม่มีลัคนา'}</p>`;
+}
+
+function baziSumHtml(birth, hhmm) {
+  const b = bazi(birth, hhmm), a = baziAnalyze(b), name = (i) => CN_ELEMENTS[i][0], m = b.master;
+  const g = BZ_GOD[a.top], close = Math.abs(a.ratio - 0.5) < 0.07;
+  return `<div style="border:2px solid var(--gold);border-radius:12px;padding:0 1rem;margin:1rem 0">
+    <h2>สรุปดวงของคุณ</h2>
+    <p><b>ตัวคุณเปรียบเหมือน${BZ_LIKE[m]}</b></p>
+    <p><b>จุดเด่น:</b> ${g.self}<br><b>งาน:</b> ${g.work}<br><b>เงิน:</b> ${g.money}<br><b>ความรัก:</b> ${g.love}</p>
+    <p><b>ภาพรวม:</b> แรงในตัว${close ? 'อยู่กลาง ๆ ค่อนไปทาง' : 'ค่อน'}${a.strong ? 'มาก ควรใช้แรงออกไปให้เกิดผลงาน' : 'น้อย ควรเติมความรู้ พักผ่อน และหาคนช่วย'}</p>
+    <p><b>ควรเสริม:</b></p><ul>${a.good.map((e) => `<li><b>ธาตุ${name(e)}</b> สี${BZ_BOOST[e][0]}<br>${BZ_BOOST[e][2]}</li>`).join('')}</ul>
+    <p><b>แก้ได้ไหม:</b> วันเกิดเปลี่ยนไม่ได้ แต่นิสัยและการใช้ชีวิตปรับได้ เริ่มจากกิจกรรมข้างบนสักข้อ สีเป็นความเชื่อเสริมกำลังใจ ไม่ต้องซื้อของแพง</p></div>`;
+}
+
+function baziChartHtml(birth, hhmm) {
+  const b = bazi(birth, hhmm), a = baziAnalyze(b), name = (i) => CN_ELEMENTS[i][0], m = b.master;
+  const cell = (day, ch, text) => `<td style="text-align:center;vertical-align:top;padding:.4rem .1rem;border:${day ? '2px solid var(--gold)' : '1px solid #8886'}"><b style="font-size:1.5rem">${ch}</b><br>${text}</td>`;
+  const top = b.pillars.map(([p, st]) => cell(p === 'วัน', BZ_STEMS[st], `${BZ_STEM_TH[st]}<br>ธาตุ${name(Math.floor(st / 2))}`)).join('');
+  const bottom = b.pillars.map(([p, , br]) => cell(p === 'วัน', BZ_BRANCHES[br], `${CN_ANIMALS[br].split(' ')[0]}<br>ธาตุ${name(BZ_BRANCH_EL[br])}`)).join('');
+  const all = b.pillars.length * 2;
+  const rows = a.score.map((x, e) => {
+    const n = b.count[e], pct = Math.round(x / a.total * 100), seen = n / all * 100;
+    const level = pct >= 30 ? 'แรง' : pct >= 12 ? 'ปานกลาง' : 'อ่อน';
+    let mean = `กำลัง${level}`;
+    if (!n) mean = pct ? `ไม่เห็นในตาราง แต่มีแฝงอยู่ กำลัง${level}` : 'ไม่มีในดวง';
+    else if (pct <= seen - 10) mean = 'เยอะแต่อ่อนแรง';
+    else if (pct >= seen + 10) mean = 'เห็นน้อยแต่กำลังมาก';
+    return `<li><b>ธาตุ${name(e)}${e === m ? ' (ตัวคุณ)' : ''}</b> มี ${n} ตัว เหลือกำลัง ${pct}%<br>แปลว่า${mean}</li>`;
+  }).join('');
+  return `<h2>ดวงสี่เสาของคุณ</h2>
+    <table style="width:100%;table-layout:fixed;border-collapse:collapse"><tr>${b.pillars.map(([p]) => `<th>เสา${p}</th>`).join('')}</tr><tr>${top}</tr><tr>${bottom}</tr></table>
+    <p><b>ดิถีของคุณคือ ${BZ_STEM_TH[b.pillars[2][1]]} ธาตุ${name(m)}</b><br>ดิถีคืออักษรบนของเสาวัน (กรอบทอง) ใช้แทนตัวคุณ ${CN_ELEMENTS[m][1]} ${CN_ELEMENTS[m][2]}</p>
+    ${hhmm ? '' : '<p class="brief">ยังไม่มีเวลาเกิด จึงแสดงได้ 3 เสา ใส่เวลาเกิดเพื่อดูเสายาม ผลธาตุอาจเปลี่ยน</p>'}
+    <h2>5 ธาตุในดวง</h2>
+    <ul>${rows}</ul>
+    <p class="sub">“ตัว” คือจำนวนที่เห็นในตาราง ส่วน “กำลัง” คิดเดือนเกิด ธาตุที่แฝง และการชง/ฮะด้วย เป็นค่าประมาณ</p>`;
+}
+
+function chineseHtml(birth) {
+  const y = bazi(birth, $('birthTime').value).year, animal = (y - 4) % 12;
+  const clash = (cnYear(new Date()) - 4) % 12 === (animal + 6) % 12;
+  const edge = birth.getMonth() === 1 && birth.getDate() >= 3 && birth.getDate() <= 5;
+  return `<h2>ปีนักษัตรแบบจีน</h2><p><b>ปี${CN_ANIMALS[animal]}</b></p>` +
+    (clash ? '<p class="brief">ปีนี้เป็นปีชงของคุณ ตำราแนะให้ตัดสินใจเรื่องใหญ่อย่างรอบคอบ</p>' : '') +
+    (edge ? '<p class="sub">คุณเกิดใกล้วันเปลี่ยนปีจีน ควรตรวจกับปฏิทินจีนอีกครั้ง</p>' : '');
+}
+
+</script>
+<script>
+'use strict';
+
+/* ลำดับวงทักษา: อาทิตย์ จันทร์ อังคาร พุธ(กลางวัน) พฤหัสบดี ราหู(พุธกลางคืน) ศุกร์ เสาร์ */
+const CYCLE = [
+  { name: 'อาทิตย์',  color: 'แดง',        hex: '#d0392b', trait: 'เป็นผู้นำ มีศักดิ์ศรี ใจกว้าง แต่ค่อนข้างถือตัวและใจร้อน' },
+  { name: 'จันทร์',   color: 'เหลือง',      hex: '#e9c43b', trait: 'อ่อนโยน อารมณ์ละเอียด รักครอบครัว แต่ใจเปลี่ยนง่ายตามบรรยากาศ' },
+  { name: 'อังคาร',   color: 'ชมพู',        hex: '#e88ab0', trait: 'กล้าหาญ ตรงไปตรงมา มุ่งมั่น ควรระวังอารมณ์โมโห' },
+  { name: 'พุธ',      color: 'เขียว',       hex: '#4f9d5a', trait: 'ช่างพูด ฉลาด ปรับตัวเก่ง แต่ความสนใจกระจายง่าย' },
+  { name: 'พฤหัสบดี', color: 'ส้ม',         hex: '#e8862c', trait: 'ใฝ่รู้ มีเมตตา ยึดหลักการ มักมีครูหรือผู้ใหญ่คอยสนับสนุน' },
+  { name: 'ราหู (พุธกลางคืน)', color: 'เทาหรือดำ', hex: '#8a8a8a', trait: 'คิดนอกกรอบ ลึกลับ ชีวิตมีจุดพลิกผัน ควรระวังความกังวลที่คิดมากไปเอง' },
+  { name: 'ศุกร์',    color: 'ฟ้าหรือน้ำเงิน', hex: '#4a86d6', trait: 'มีเสน่ห์ รักสวยรักงาม ชอบความสุขสบาย ระวังเพลินจนใช้จ่ายเกินตัว' },
+  { name: 'เสาร์',    color: 'ม่วง',        hex: '#8a5cc4', trait: 'อดทน จริงจัง ทำงานหนัก สำเร็จช้าแต่มั่นคง ระวังเก็บกดความรู้สึก' }
+];
+
+/* ตำแหน่งทักษา 8 ตำแหน่ง เรียงตามวงเดียวกัน เริ่มจากวันเกิดของตนเอง */
+const THAKSA = [
+  { name: 'บริวาร',   score: 4, meaning: 'คนรอบตัว เช่น เพื่อนหรือทีมงาน พร้อมช่วยคุณ', short: 'คนช่วย', title: 'วันมีคนช่วย',
+    text: 'มีคนรอบตัวคอยช่วยเหลือ เหมาะกับการติดต่อประสานงาน ประชุม และขอความช่วยเหลือ' },
+  { name: 'อายุ',     score: 3, meaning: 'วันที่เหมาะกับการพักผ่อน ตรวจสุขภาพ หรือเริ่มดูแลร่างกาย', short: 'สุขภาพ', title: 'วันดูแลตัวเอง',
+    text: 'เหมาะกับการดูแลสุขภาพ ตรวจร่างกาย ทำบุญ และต่ออายุสัญญาหรืองานเดิม' },
+  { name: 'เดช',      score: 5, meaning: 'วันที่เหมาะกับการพูดให้คนเชื่อถือ เช่น เจรจาหรือเสนองาน', short: 'มั่นใจ', title: 'วันกล้าแสดงฝีมือ',
+    text: 'วันแห่งอำนาจและบารมี เหมาะกับการเจรจา ตัดสินใจเรื่องสำคัญ และนำเสนองาน' },
+  { name: 'ศรี',      score: 5, meaning: 'วันที่เหมาะกับการเริ่มสิ่งใหม่และจัดการเรื่องเงิน', short: 'โชคดี', title: 'วันโชคดี',
+    text: 'วันแห่งโชคลาภ เหมาะกับการเริ่มสิ่งใหม่ ทำเรื่องการเงิน และพบคนสำคัญ' },
+  { name: 'มูละ',     score: 4, meaning: 'วันที่เหมาะกับเรื่องบ้าน ที่ดิน เงินเก็บ และเอกสารสำคัญ', short: 'บ้าน-เงิน', title: 'วันจัดการบ้านและทรัพย์สิน',
+    text: 'เหมาะกับการวางรากฐาน เรื่องบ้าน ที่ดิน ทรัพย์สิน และเอกสารสำคัญ' },
+  { name: 'อุตสาหะ',  score: 3, meaning: 'วันที่จะได้ผลเมื่อลงมือทำจริง ไม่ควรรอโชค', short: 'ลงแรง', title: 'วันต้องลงแรง',
+    text: 'ผลลัพธ์ต้องแลกด้วยแรงที่ลงไป เหมาะกับงานหนักและงานต่อเนื่อง อย่ารอโชค' },
+  { name: 'มนตรี',    score: 4, meaning: 'วันที่เหมาะกับการขอคำแนะนำจากหัวหน้า ครู หรือผู้ใหญ่', short: 'ปรึกษา', title: 'วันขอคำปรึกษา',
+    text: 'มีผู้ใหญ่และที่ปรึกษาคอยหนุน เหมาะกับการขอคำแนะนำและขอความอนุเคราะห์' },
+  { name: 'กาลกิณี',  score: 1, meaning: 'วันที่ควรเลื่อนเรื่องสำคัญหรือเรื่องเสี่ยงออกไปก่อน', short: 'ระวัง', title: 'วันควรระวัง',
+    text: 'วันที่ควรระวัง เลี่ยงการตัดสินใจใหญ่ การลงนาม และการลงทุนเสี่ยง ทำเรื่องเดิม ๆ อย่างใจเย็น' }
+];
+
+/* สรุปสั้นต่อตำแหน่งทักษา: [ควรทำ, ควรเลี่ยง] เรียงตาม THAKSA */
+const BRIEF = [
+  ['ประสานงาน ขอความช่วยเหลือ', 'ทำเรื่องใหญ่คนเดียว'],
+  ['ดูแลสุขภาพ ทำบุญ', 'หักโหม'],
+  ['เจรจา นำเสนองาน', 'ใช้อารมณ์'],
+  ['เริ่มสิ่งใหม่ เรื่องเงิน', 'ใช้จ่ายเพลิน'],
+  ['เรื่องบ้าน ทรัพย์สิน เอกสาร', 'รีบร้อน'],
+  ['ทำงานค้างให้เสร็จ', 'รอโชค'],
+  ['ปรึกษาผู้ใหญ่', 'ตัดสินใจโดยไม่ถามใคร'],
+  ['ทำเรื่องเดิม ๆ อย่างใจเย็น', 'ลงนาม ลงทุนเสี่ยง']
+];
+
+const SIGNS = [
+  { start: 115,  name: 'มังกร',   sym: '♑', range: '15 ม.ค. – 12 ก.พ.', text: 'จริงจัง รับผิดชอบ วางแผนระยะยาวเก่ง มักประสบความสำเร็จจากความอดทน ระวังเครียดและเข้มงวดกับตัวเองเกินไป' },
+  { start: 213,  name: 'กุมภ์',   sym: '♒', range: '13 ก.พ. – 13 มี.ค.', text: 'รักอิสระ คิดต่างและมีอุดมคติ เป็นมิตรกับคนหลากหลาย ระวังห่างเหินจนคนใกล้ตัวรู้สึกเข้าไม่ถึง' },
+  { start: 314,  name: 'มีน',     sym: '♓', range: '14 มี.ค. – 13 เม.ย.', text: 'อ่อนไหว จินตนาการสูง เห็นอกเห็นใจผู้อื่น ระวังใจอ่อนจนถูกเอาเปรียบ' },
+  { start: 414,  name: 'เมษ',     sym: '♈', range: '14 เม.ย. – 14 พ.ค.', text: 'กล้าเริ่มก่อน พลังเยอะ ชอบความท้าทาย ระวังใจร้อนและทำอะไรเร็วเกินไป' },
+  { start: 515,  name: 'พฤษภ',    sym: '♉', range: '15 พ.ค. – 14 มิ.ย.', text: 'มั่นคง อดทน รักความสบายและของดี ๆ ตัดสินใจช้าแต่แน่น ระวังดื้อและยึดติด' },
+  { start: 615,  name: 'เมถุน',   sym: '♊', range: '15 มิ.ย. – 15 ก.ค.', text: 'ช่างคิด ช่างพูด เรียนรู้เร็ว ปรับตัวเก่ง ระวังใจไม่นิ่งและทำหลายอย่างพร้อมกันจนไม่เสร็จ' },
+  { start: 716,  name: 'กรกฎ',    sym: '♋', range: '16 ก.ค. – 16 ส.ค.', text: 'อบอุ่น รักบ้านและครอบครัว ดูแลคนใกล้ชิดดี ระวังอารมณ์แปรปรวนและเก็บความรู้สึกไว้นาน' },
+  { start: 817,  name: 'สิงห์',   sym: '♌', range: '17 ส.ค. – 16 ก.ย.', text: 'มั่นใจ ใจกว้าง มีเสน่ห์แบบผู้นำ ชอบเป็นที่ยอมรับ ระวังอีโก้สูงและไม่ฟังความเห็นต่าง' },
+  { start: 917,  name: 'กันย์',   sym: '♍', range: '17 ก.ย. – 16 ต.ค.', text: 'ละเอียด รอบคอบ ช่างสังเกต ทำงานเป็นระบบ ระวังจู้จี้และวิจารณ์ตัวเองมากเกินไป' },
+  { start: 1017, name: 'ตุลย์',   sym: '♎', range: '17 ต.ค. – 15 พ.ย.', text: 'รักความยุติธรรมและความสมดุล เจรจาเก่ง เข้ากับคนง่าย ระวังลังเลและตัดสินใจไม่ได้' },
+  { start: 1116, name: 'พิจิก',   sym: '♏', range: '16 พ.ย. – 15 ธ.ค.', text: 'ลึก เก็บความลับเก่ง มีพลังใจแรงและมองคนทะลุ ระวังหึงหวงและผูกใจเจ็บ' },
+  { start: 1216, name: 'ธนู',     sym: '♐', range: '16 ธ.ค. – 14 ม.ค.', text: 'ร่าเริง รักการเดินทางและการเรียนรู้ พูดตรง มองโลกในแง่ดี ระวังพูดไม่คิดและสัญญาเกินตัว' }
+];
+
+const $ = (id) => document.getElementById(id);
+const fmtDate = (d, withDay = true) =>
+  d.toLocaleDateString('th-TH', { weekday: withDay ? 'long' : undefined, day: 'numeric', month: 'long', year: 'numeric' });
+
+function parseDate(v) {
+  const [y, m, d] = v.split('-').map(Number);
+  return new Date(y > 2400 ? y - 543 : y, m - 1, d); // รับได้ทั้ง พ.ศ. และ ค.ศ.
+}
+/* วันทางโหราศาสตร์เริ่ม 06:00 น. ก่อนนั้นนับเป็นวันก่อนหน้า; พุธ 18:00 ถึงพฤหัส 05:59 = ราหู */
+function thaiDay(date, hhmm, nightTick) {
+  const h = hhmm ? Number(hhmm.slice(0, 2)) : null;
+  const early = h !== null && h < 6;
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate() - (early ? 1 : 0));
+  const night = day.getDay() === 3 && (h === null ? !!nightTick : early || h >= 18);
+  return { day, night, early };
+}
+function toInput(d) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/* ดัชนีในวงทักษา: อาทิตย์0 จันทร์1 อังคาร2 พุธ3 พฤหัส4 ราหู5 ศุกร์6 เสาร์7 */
+/* ลำดับวงทักษาที่ถูกต้อง ๑ ๒ ๓ ๔ ๗ ๕ ๘ ๖ (เก็บเป็นดัชนี CYCLE) */
+const RING = [0, 1, 2, 3, 7, 4, 5, 6];
+const ringPos = (day, base) => (RING.indexOf(day) - RING.indexOf(base) + 8) % 8;
+function cycleIndex(date, night) {
+  const w = date.getDay(); // 0=อาทิตย์ ... 6=เสาร์
+  if (w === 3) return night ? 5 : 3;   // พุธกลางคืน = ราหู
+  if (w <= 2) return w;                // อาทิตย์ จันทร์ อังคาร
+  return w === 4 ? 4 : w + 1;          // พฤหัส=4, ศุกร์=6, เสาร์=7
+}
+function signFor(date) {
+  const v = (date.getMonth() + 1) * 100 + date.getDate();
+  let found = SIGNS[SIGNS.length - 1]; // ก่อน 15 ม.ค. = ธนู
+  for (const s of SIGNS) if (s.start <= v) found = s;
+  return found;
+}
+
+/* ============ ลัคนา เลขฐาน 7 และการรวมหลายศาสตร์ ============ */
+const ZOD = ['เมษ','พฤษภ','เมถุน','กรกฎ','สิงห์','กันย์','ตุลย์','พิจิก','ธนู','มังกร','กุมภ์','มีน'];
+const ZOD_RULER = [2, 6, 3, 1, 0, 3, 6, 2, 4, 7, 5, 4]; // กุมภ์ = ราหู ตามตำราไทย // ดัชนีวงทักษาของเจ้าเรือน: อา0 จ1 อ2 พุธ3 พฤ4 ศ6 ส7
+const PLACES = {
+  bkk: ['กรุงเทพฯ', 13.75, 100.50], cm: ['เชียงใหม่', 18.79, 98.98], cr: ['เชียงราย', 19.91, 99.83],
+  lp: ['ลำปาง', 18.29, 99.49], pl: ['พิษณุโลก', 16.82, 100.26], nsw: ['นครสวรรค์', 15.70, 100.14],
+  kk: ['ขอนแก่น', 16.44, 102.83], ud: ['อุดรธานี', 17.41, 102.79], kr: ['นครราชสีมา', 14.98, 102.10],
+  ub: ['อุบลราชธานี', 15.24, 104.85], cb: ['ชลบุรี', 13.36, 100.98], ry: ['ระยอง', 12.68, 101.28],
+  rb: ['ราชบุรี', 13.53, 99.81], sr: ['สุราษฎร์ธานี', 9.14, 99.33], nk: ['นครศรีธรรมราช', 8.43, 99.96],
+  sk: ['สงขลา', 7.19, 100.60], pk: ['ภูเก็ต', 7.88, 98.39],
+  p0: ['กระบี่', 8.09, 98.91],
+  p1: ['กาญจนบุรี', 14.02, 99.53],
+  p2: ['กาฬสินธุ์', 16.43, 103.51],
+  p3: ['กำแพงเพชร', 16.48, 99.52],
+  p4: ['จันทบุรี', 12.61, 102.10],
+  p5: ['ฉะเชิงเทรา', 13.69, 101.08],
+  p6: ['ชัยนาท', 15.19, 100.13],
+  p7: ['ชัยภูมิ', 15.81, 102.03],
+  p8: ['ชุมพร', 10.49, 99.18],
+  p9: ['ตรัง', 7.56, 99.61],
+  p10: ['ตราด', 12.24, 102.52],
+  p11: ['ตาก', 16.88, 99.13],
+  p12: ['นครนายก', 14.21, 101.21],
+  p13: ['นครปฐม', 13.82, 100.06],
+  p14: ['นครพนม', 17.41, 104.78],
+  p15: ['นนทบุรี', 13.86, 100.51],
+  p16: ['นราธิวาส', 6.43, 101.82],
+  p17: ['น่าน', 18.78, 100.78],
+  p18: ['บึงกาฬ', 18.36, 103.65],
+  p19: ['บุรีรัมย์', 14.99, 103.10],
+  p20: ['ปทุมธานี', 14.02, 100.53],
+  p21: ['ประจวบคีรีขันธ์', 11.81, 99.80],
+  p22: ['ปราจีนบุรี', 14.05, 101.37],
+  p23: ['ปัตตานี', 6.87, 101.25],
+  p24: ['พระนครศรีอยุธยา', 14.35, 100.57],
+  p25: ['พะเยา', 19.17, 99.90],
+  p26: ['พังงา', 8.45, 98.53],
+  p27: ['พัทลุง', 7.62, 100.08],
+  p28: ['พิจิตร', 16.44, 100.35],
+  p29: ['เพชรบุรี', 13.11, 99.94],
+  p30: ['เพชรบูรณ์', 16.42, 101.16],
+  p31: ['แพร่', 18.14, 100.14],
+  p32: ['มหาสารคาม', 16.18, 103.30],
+  p33: ['มุกดาหาร', 16.54, 104.72],
+  p34: ['แม่ฮ่องสอน', 19.30, 97.97],
+  p35: ['ยโสธร', 15.79, 104.15],
+  p36: ['ยะลา', 6.54, 101.28],
+  p37: ['ร้อยเอ็ด', 16.05, 103.65],
+  p38: ['ระนอง', 9.96, 98.64],
+  p39: ['ลพบุรี', 14.80, 100.65],
+  p40: ['ลำพูน', 18.58, 99.01],
+  p41: ['เลย', 17.49, 101.73],
+  p42: ['ศรีสะเกษ', 15.12, 104.32],
+  p43: ['สกลนคร', 17.16, 104.15],
+  p44: ['สตูล', 6.62, 100.07],
+  p45: ['สมุทรปราการ', 13.60, 100.60],
+  p46: ['สมุทรสงคราม', 13.41, 100.00],
+  p47: ['สมุทรสาคร', 13.55, 100.27],
+  p48: ['สระแก้ว', 13.82, 102.06],
+  p49: ['สระบุรี', 14.53, 100.91],
+  p50: ['สิงห์บุรี', 14.89, 100.40],
+  p51: ['สุโขทัย', 17.01, 99.82],
+  p52: ['สุพรรณบุรี', 14.47, 100.12],
+  p53: ['สุรินทร์', 14.88, 103.49],
+  p54: ['หนองคาย', 17.88, 102.74],
+  p55: ['หนองบัวลำภู', 17.20, 102.44],
+  p56: ['อ่างทอง', 14.59, 100.45],
+  p57: ['อำนาจเจริญ', 15.86, 104.63],
+  p58: ['อุตรดิตถ์', 17.62, 100.10],
+  p59: ['อุทัยธานี', 15.38, 100.02]
+};
+$('birthPlace').innerHTML = Object.entries(PLACES)
+  .sort((a, b) => (b[0] === 'bkk') - (a[0] === 'bkk') || a[1][0].localeCompare(b[1][0], 'th'))
+  .map(([k, p]) => `<option value="${k}">${p[0]}</option>`).join('');
+const rad = Math.PI / 180;
+
+/* ลัคนาแบบนิรายนะ (ไทยใช้ระบบนี้) คำนวณจากเวลาและพิกัดเกิด เวลาไทย UTC+7 */
+function lagnaFor(date, hhmm, place) {
+  const [h, mi] = hhmm.split(':').map(Number);
+  const [, lat, lon] = PLACES[place];
+  const jd = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), h - 7, mi) / 86400000 + 2440587.5;
+  const t = (jd - 2451545.0) / 36525;
+  const lst = (((280.46061837 + 360.98564736629 * (jd - 2451545.0) + lon) % 360) + 360) % 360;
+  const eps = 23.4392911 - 0.0130042 * t;
+  const asc = Math.atan2(Math.cos(lst * rad), -(Math.sin(lst * rad) * Math.cos(eps * rad) + Math.tan(lat * rad) * Math.sin(eps * rad))) / rad;
+  const ayan = 23.857 + 0.013969 * (t * 100);           // ค่าอายนางศ์แบบลาหิรี
+  const sid = (((asc - ayan) % 360) + 360) % 360;
+  const i = Math.floor(sid / 30);
+  return { i, name: ZOD[i], deg: sid - i * 30, ruler: ZOD_RULER[i] };
+}
+
+/* เลขฐาน 7: เลขวันเกิด (อา=1 … ส=7) และเลขชีวิตจากการรวมวัน/เดือน/ปี พ.ศ. แล้วหารเจ็ดเอาเศษ (เศษ 0 = 7) */
+const B7_IDX = [0, 1, 2, 3, 4, 6, 7]; // เลข 1-7 → ดัชนีวงทักษา
+function baseSeven(date) {
+  const dn = date.getDay() + 1;
+  const sum = String(date.getDate()) + String(date.getMonth() + 1) + String(date.getFullYear() + 543);
+  const total = [...sum].reduce((a, c) => a + Number(c), 0);
+  const life = total % 7 === 0 ? 7 : total % 7;
+  return { dn, total, life, idx: B7_IDX[life - 1] };
+}
+
+let refs = []; // ศาสตร์ที่ใช้รวมคำนวณ: { k: ชื่อ, idx: ดัชนีวงทักษาอ้างอิง, w: น้ำหนัก }
+let lagna = null;
+
+function buildRefs(date, day) {
+  const b7 = baseSeven(day);
+  refs = [
+    { k: 'ทักษาตามวันเกิด', idx: birthIdx, w: 3 },
+    { k: 'เลขฐาน 7 (เลขชีวิต ' + b7.life + ')', idx: b7.idx, w: 2 },
+    { k: 'ราศีเจ้าเรือน', idx: ZOD_RULER[ZOD.indexOf(signFor(date).name)], w: 1 }
+  ];
+  if (lagna) refs.push({ k: 'ลัคนา' + lagna.name, idx: lagna.ruler, w: 2 });
+  return b7;
+}
+function mineOn(date, T, night) {
+  const parts = refs.map((r) => { const p = posOn(date, r.idx, night); return { r, p, v: T.w[p] }; });
+  const sw = parts.reduce((a, x) => a + x.r.w, 0);
+  return { parts, total: parts.reduce((a, x) => a + x.v * x.r.w, 0) / sw };
+}
+
+function renderExtra(birth, b7) {
+  const L = lagna
+    ? `<p><b>ลัคนาราศี${lagna.name}</b> (${lagna.deg.toFixed(0)}° ในราศี) เจ้าเรือนคือวัน${CYCLE[lagna.ruler].name}</p>`
+    : '<p class="sub">ยังไม่ได้ใส่เวลาเกิด จึงยังไม่คำนวณลัคนา กรอกเวลาและจังหวัดที่เกิดแล้วกดดูดวงอีกครั้ง</p>';
+  $('extra').innerHTML = L +
+    `<p><b>เลขฐาน 7</b> เลขวันเกิด <b>${b7.dn}</b> · เลขชีวิต <b>${b7.life}</b> (รวมเลขวัน/เดือน/ปี พ.ศ. ได้ ${b7.total} หารเจ็ดเหลือเศษ ${b7.total % 7}) ตรงกับวัน${CYCLE[b7.idx].name}<br><span class="sub">${CYCLE[b7.idx].trait}</span></p>`;
+}
+
+/* ============ ดาวจร: ตำแหน่งดาวจริง (สูตรโคจรแบบ Schlyter ความคลาดเคลื่อนราวไม่กี่ลิปดา ถึงประมาณ 0.3° ในดวงจันทร์) ============ */
+const ELS = { // N, i, w, a, e, M  แต่ละตัวเป็น [ค่าเริ่ม, อัตราต่อวัน]
+  2: [[49.5574, 2.11081e-5], [1.8497, -1.78e-8], [286.5016, 2.92961e-5], [1.523688, 0], [0.093405, 2.516e-9], [18.6021, 0.5240207766]],
+  3: [[48.3313, 3.24587e-5], [7.0047, 5e-8], [29.1241, 1.01444e-5], [0.387098, 0], [0.205635, 5.59e-10], [168.6562, 4.0923344368]],
+  4: [[100.4542, 2.76854e-5], [1.303, -1.557e-7], [273.8777, 1.64505e-5], [5.20256, 0], [0.048498, 4.469e-9], [19.895, 0.0830853001]],
+  6: [[76.6799, 2.4659e-5], [3.3946, 2.75e-8], [54.891, 1.38374e-5], [0.72333, 0], [0.006773, -1.302e-9], [48.0052, 1.6021302244]],
+  7: [[113.6634, 2.3898e-5], [2.4886, -1.081e-7], [339.3939, 2.97661e-5], [9.55475, 0], [0.055546, -9.499e-9], [316.967, 0.0334442282]],
+  1: [[125.1228, -0.0529538083], [5.1454, 0], [318.0634, 0.1643573223], [60.2666, 0], [0.0549, 0], [115.3654, 13.0649929509]]
+};
+const rev = (x) => ((x % 360) + 360) % 360;
+const sinD = (x) => Math.sin(x * rad), cosD = (x) => Math.cos(x * rad);
+function kepler(M, e) {
+  let E = M + e / rad * sinD(M) * (1 + e * cosD(M));
+  for (let k = 0; k < 8; k++) E -= (E - e / rad * sinD(E) - M) / (1 - e * cosD(E));
+  return E;
+}
+function helio(idx, d) { // คืน [x, y, r] พิกัดระนาบสุริยวิถี
+  const [N, i, w, a, e, M] = ELS[idx].map(([s, r]) => s + r * d);
+  const E = kepler(rev(M), e);
+  const xv = a * (cosD(E) - e), yv = a * Math.sqrt(1 - e * e) * sinD(E);
+  const v = Math.atan2(yv, xv) / rad, r = Math.hypot(xv, yv), u = v + w;
+  return [r * (cosD(N) * cosD(u) - sinD(N) * sinD(u) * cosD(i)), r * (sinD(N) * cosD(u) + cosD(N) * sinD(u) * cosD(i)), r];
+}
+/* ลองจิจูดดาว 8 ดวงตามดัชนีวงทักษา (อา0 จ1 อ2 พุธ3 พฤ4 ราหู5 ศ6 ส7) แบบนิรายนะ */
+function planetsSid(date, hour) {
+  const jd = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0) / 86400000 + 2440587.5 + (hour - 7) / 24;
+  const d = jd - 2451543.5, t = (jd - 2451545) / 36525;
+  const Ms = rev(356.047 + 0.9856002585 * d), ws = 282.9404 + 4.70935e-5 * d, es = 0.016709 - 1.151e-9 * d;
+  const Es = kepler(Ms, es), xs0 = cosD(Es) - es, ys0 = Math.sqrt(1 - es * es) * sinD(Es);
+  const vs = Math.atan2(ys0, xs0) / rad, rs = Math.hypot(xs0, ys0), Ls = rev(vs + ws);
+  const xs = rs * cosD(Ls), ys = rs * sinD(Ls);
+  const L = [];
+  L[0] = Ls;
+  for (const k of [2, 3, 4, 6, 7]) { const h = helio(k, d); L[k] = rev(Math.atan2(h[1] + ys, h[0] + xs) / rad); }
+  const Mj = 19.895 + 0.0830853001 * d, Mk = 316.967 + 0.0334442282 * d;
+  L[4] = rev(L[4] - 0.332 * sinD(2 * Mj - 5 * Mk - 67.6) - 0.056 * sinD(2 * Mj - 2 * Mk + 21) + 0.042 * sinD(3 * Mj - 5 * Mk + 21) - 0.036 * sinD(Mj - 2 * Mk) + 0.022 * cosD(Mj - Mk) + 0.023 * sinD(2 * Mj - 3 * Mk + 52) - 0.016 * sinD(Mj - 5 * Mk - 69));
+  L[7] = rev(L[7] + 0.812 * sinD(2 * Mj - 5 * Mk - 67.6) - 0.229 * cosD(2 * Mj - 4 * Mk - 2) + 0.119 * sinD(Mj - 2 * Mk - 3) + 0.046 * sinD(2 * Mj - 6 * Mk - 69) + 0.014 * sinD(Mj - 3 * Mk + 32));
+  const mh = helio(1, d), Mm = 115.3654 + 13.0649929509 * d, Lm = 125.1228 - 0.0529538083 * d + 318.0634 + 0.1643573223 * d + Mm;
+  const D = Lm - Ls, F = Lm - (125.1228 - 0.0529538083 * d);
+  L[1] = rev(Math.atan2(mh[1], mh[0]) / rad - 1.274 * sinD(Mm - 2 * D) + 0.658 * sinD(2 * D) - 0.186 * sinD(Ms) - 0.059 * sinD(2 * Mm - 2 * D) - 0.057 * sinD(Mm - 2 * D + Ms) + 0.053 * sinD(Mm + 2 * D) + 0.046 * sinD(2 * D - Ms) + 0.041 * sinD(Mm - Ms) - 0.035 * sinD(D) - 0.031 * sinD(Mm + Ms) - 0.015 * sinD(2 * F - 2 * D) + 0.011 * sinD(Mm - 4 * D));
+  L[5] = rev(125.04452 - 1934.136261 * t); // ราหู = จุดโคจรขึ้นเฉลี่ย
+  const ay = 23.857 + 0.013969 * (t * 100);
+  return L.map((x) => rev(x - ay));
+}
+
+/* เกณฑ์ดาวจรจากราศีจันทร์เกิด (กฎโคจรทั่วไป ไม่ใช่เฉพาะสำนักไทย) ภพที่เป็นคุณของดาวแต่ละดวง */
+const GOCHARA = { 0: [3, 6, 10, 11], 1: [1, 3, 6, 7, 10, 11], 2: [3, 6, 11], 3: [2, 4, 6, 8, 10, 11], 4: [2, 5, 7, 9, 11], 5: [3, 6, 10, 11], 6: [1, 2, 3, 4, 5, 8, 9, 11, 12], 7: [3, 6, 11] };
+const TOPIC_PLANETS = { work: [0, 7, 2, 4], money: [4, 6, 3, 1], love: [6, 1, 4, 2], health: [0, 1, 2, 7], decide: [4, 3, 0, 1], travel: [1, 3, 5, 2] };
+let natalMoon = 0;
+function transitOn(date, topic) {
+  const pl = planetsSid(date, 12);
+  const rows = TOPIC_PLANETS[topic].map((k) => {
+    const sign = Math.floor(pl[k] / 30), house = (sign - natalMoon + 12) % 12 + 1;
+    return { k, sign, house, good: GOCHARA[k].includes(house) };
+  });
+  const s = 3 + 2 * rows.reduce((a, x) => a + (x.good ? 1 : -1), 0) / rows.length;
+  return { s, rows };
+}
+
+const toTime = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+let birthIdx = 0;
+
+function renderWheel(pos) {
+  // ลำดับเซลล์ตามเข็มนาฬิกาในตาราง 3x3 (ข้ามช่องกลาง)
+  const order = [0, 1, 2, 5, 8, 7, 6, 3];
+  const cells = Array(9).fill(null);
+  order.forEach((gridIdx, k) => {
+    const t = THAKSA[k];
+    const day = CYCLE[RING[(RING.indexOf(birthIdx) + k) % 8]].name.split(' ')[0];
+    cells[gridIdx] = `<div class="cell${k === pos ? ' now' : ''}${t.score === 1 ? ' bad' : ''}"><b>${t.short}</b>${day}</div>`;
+  });
+  cells[4] = '<div class="cell core">ทักษา</div>';
+  $('wheel').innerHTML = cells.join('');
+  $('wheel').setAttribute('aria-label', `ตารางทักษา วันนี้อยู่ตำแหน่ง${THAKSA[pos].name}`);
+}
+
+function renderDay(date, isToday) {
+  let night = false, early = false;
+  if (isToday) ({ day: date, night, early } = thaiDay(date, toTime(new Date())));
+  const idx = cycleIndex(date, night);
+  const pos = ringPos(idx, birthIdx);
+  const t = THAKSA[pos];
+  $('tLabel').textContent = isToday ? 'วันนี้' : 'วันที่เลือก';
+  $('tDate').textContent = fmtDate(date) + (early ? ' (ก่อน 06:00 ยังนับเป็นวันเมื่อวาน)' : '') + (night ? ' (กลางคืน นับเป็นวันราหู)' : '');
+  $('tSlot').textContent = t.title;
+  $('tStars').textContent = stars(t.score);
+  $('tText').textContent = t.text;
+  $('tDo').textContent = BRIEF[pos][0];
+  $('tDont').textContent = BRIEF[pos][1];
+  $('tMeaning').textContent = `${t.meaning} (ตำราเรียกตำแหน่ง${t.name})`;
+  renderWheel(pos);
+}
+
+function renderWeek(start) {
+  const items = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const pos = ringPos(cycleIndex(d, i === 0 && thaiDay(new Date(), toTime(new Date())).night), birthIdx);
+    const t = THAKSA[pos];
+    const label = d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
+    items.push(`<li class="${t.score === 1 ? 'bad' : ''}">${label}<b>${t.short}</b><span class="dots" aria-label="${t.score} จาก 5">${'●'.repeat(t.score)}</span></li>`);
+  }
+  $('week').innerHTML = items.join('');
+}
+
+/* ภาษาธรรมดา เรียงตามวันในสัปดาห์ */
+const WEEK_ORDER = [1, 2, 3, 5, 4, 6, 7, 0];
+const dayName = (d) => (d === 5 ? 'พุธกลางคืน' : CYCLE[d].name);
+const LEVEL = { 5: 'ดีมาก', 4: 'ดี', 3: 'ปานกลาง', 1: 'ควรระวัง' };
+const daysWith = (score) => WEEK_ORDER.filter((d) => THAKSA[ringPos(d, birthIdx)].score === score).map(dayName).join(', ');
+
+function renderTable() {
+  $('thaksa').querySelector('tbody').innerHTML = WEEK_ORDER.map((d) => {
+    const k = ringPos(d, birthIdx), s = THAKSA[k].score;
+    return `<tr class="${s === 1 ? 'bad' : ''}"><td>วัน${dayName(d)}</td><td>${LEVEL[s]}</td><td>ควรทำ: ${BRIEF[k][0]}<br>ควรเลี่ยง: ${BRIEF[k][1]}</td></tr>`;
+  }).join('');
+}
+
+function calculate() {
+  const v = readBirth();
+  if (!v) { $('err').hidden = false; $('result').hidden = true; return; }
+  $('err').hidden = true;
+
+  const birth = parseDate(v);
+  const born = thaiDay(birth, $('birthTime').value, $('night').checked);
+  syncNightRow();
+  birthIdx = cycleIndex(born.day, born.night);
+  const me = CYCLE[birthIdx];
+
+  const sign = signFor(birth);
+  const tm = $('birthTime').value;
+  lagna = tm ? lagnaFor(birth, tm, $('birthPlace').value) : null;
+  natalMoon = Math.floor(planetsSid(birth, tm ? Number(tm.slice(0, 2)) + Number(tm.slice(3)) / 60 : 12)[1] / 30);
+  renderExtra(birth, buildRefs(birth, born.day));
+  renderPro(birth, tm ? Number(tm.slice(0, 2)) + Number(tm.slice(3)) / 60 : 12);
+
+  $('nSum').innerHTML = `<h2>คำทำนายดวงเกิด</h2>
+    <p class="brief"><b>วันดีมากของคุณ:</b> ${daysWith(5)}<br><b>วันควรระวัง:</b> ${daysWith(1)}</p>` +
+    (lagna ? `<p><b>ลัคนาราศี${lagna.name}</b> (ภาพที่คนอื่นเห็น)</p><p>${SIGNS.find((s) => s.name === lagna.name).text}</p>` : '<p class="sub">ใส่เวลาเกิดเพื่อดูลัคนา</p>');
+  $('nSum').innerHTML += baziChartHtml(birth, tm) + baziMoreHtml(birth, tm) + '<details><summary>ดูรายละเอียดแบบตำรา</summary>' + baziExtraHtml(bazi(birth, tm)) + '</details>';
+  const yr = bazi(new Date(), '').year, bz = bazi(birth, tm);
+  $('allSum').innerHTML = '<button type="button" id="toChart">ดูข้างขึ้นข้างแรมและผังดวงเกิด</button>' + baziSumHtml(birth, tm) + `<h2>ตำราอื่นว่าอย่างไร</h2>
+    <p><b>เกิดวัน${me.name}:</b> ${me.trait}<br>สีมงคล${me.color}</p>
+    <p><b>ราศี${sign.name}:</b> ${sign.text}</p>` +
+    chineseHtml(birth) + [yr, yr + 1].map((y) => `<p><b>ปี ${y + 543}:</b> ${baziRate((y - 4) % 10, (y - 4) % 12, baziAnalyze(bz), bz)}</p>`).join('') + tenYearNow(birth, tm, bz) + `
+    <p class="sub">แต่ละตำราคิดคนละวิธี จึงอาจบอกไม่ตรงกัน ใช้เป็นแนวคิด ไม่ใช่คำตัดสิน</p>`;
+  $('chart').innerHTML = birthChartHtml(birth, tm, lagna);
+  const today = thaiDay(new Date(), toTime(new Date())).day;
+  renderDay(new Date(), true);
+  renderWeek(today);
+  renderTable();
+  $('other').value = '';
+  $('qDate').value = toInput(today);
+  $('probeOut').hidden = true;
+  $('result').hidden = false;
+  if (typeof renderCareer === 'function') renderCareer();
+  if (typeof renderExtraTabs === 'function') renderExtraTabs();
+
+  try { localStorage.setItem('birth', v); localStorage.setItem('night', $('night').checked ? '1' : ''); localStorage.setItem('btime', $('birthTime').value); localStorage.setItem('bplace', $('birthPlace').value); } catch (e) {}
+}
+
+try { $('gender').value = localStorage.getItem('gender') || ''; } catch (e) {}
+$('gender').addEventListener('change', () => { try { localStorage.setItem('gender', $('gender').value); } catch (e) {} });
+$('go').addEventListener('click', calculate);
+/* ตัวเลือกวันเกิด: เก็บผลเป็น ค.ศ. ในช่องซ่อน #birth */
+function readBirth() {
+  const d = Number($('bD').value), m = Number($('bM').value);
+  let y = Number($('bY').value);
+  if (y > 2400) y -= 543;
+  const x = new Date(y, m - 1, d);
+  const ok = d && m && y >= 1900 && x.getDate() === d && x <= new Date();
+  return ($('birth').value = ok ? toInput(x) : '');
+}
+function syncNightRow() {
+  const v = readBirth();
+  $('nightRow').hidden = !(v && parseDate(v).getDay() === 3 && !$('birthTime').value);
+}
+const opt = (v, t) => `<option value="${v}">${t}</option>`;
+$('bD').innerHTML = opt('', 'วัน') + Array.from({ length: 31 }, (_, i) => opt(i + 1, i + 1)).join('');
+$('bM').innerHTML = opt('', 'เดือน') + Array.from({ length: 12 }, (_, i) => opt(i + 1, new Date(2000, i, 1).toLocaleDateString('th-TH', { month: 'long' }))).join('');
+['bD', 'bM', 'bY', 'birthTime', 'birthPlace', 'night', 'gender'].forEach((id) => $(id).addEventListener('change', () => {
+  syncNightRow();
+  if (!$('result').hidden) calculate();
+}));
+
+function showTab(name) {
+  document.querySelectorAll('[data-tab]').forEach((s) => { s.hidden = s.dataset.tab !== name; });
+  document.querySelectorAll('[data-go]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.go === name)));
+}
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.go)));
+showTab('sum');
+$('allSum').addEventListener('click', (ev) => { if (ev.target.id === 'toChart') { showTab('natal'); $('chart').scrollIntoView(); } });
+$('bY').addEventListener('input', syncNightRow); // กันปุ่มเลื่อนหนีตอนกด
+$('other').addEventListener('change', () => {
+  const v = $('other').value;
+  if (!v) return;
+  const d = parseDate(v);
+  const sameDay = toInput(d) === toInput(new Date());
+  renderDay(d, sameDay);
+});
+
+
+/* ============================== หยั่งเชิง ============================== */
+/* น้ำหนัก 1-5 ของแต่ละตำแหน่งทักษา ตามหัวข้อ (เรียงตาม THAKSA) */
+const TOPICS = {
+  work:   { name: 'งาน / อาชีพ',        w: [4, 3, 5, 4, 3, 4, 5, 1], why: 'เรื่องงานให้น้ำหนักกับอำนาจ ผู้สนับสนุน และแรงที่ลงไป (เดช มนตรี บริวาร อุตสาหะ)' },
+  money:  { name: 'เงิน / การลงทุน',     w: [3, 2, 4, 5, 5, 3, 3, 1], why: 'เรื่องเงินให้น้ำหนักกับโชคลาภและรากฐานทรัพย์ (ศรี มูละ เดช)' },
+  love:   { name: 'ความรัก / ความสัมพันธ์', w: [5, 3, 3, 5, 3, 2, 4, 1], why: 'เรื่องความสัมพันธ์ให้น้ำหนักกับคนรอบตัวและความสุข (บริวาร ศรี มนตรี)' },
+  health: { name: 'สุขภาพ',            w: [3, 5, 3, 3, 3, 2, 3, 1], why: 'เรื่องสุขภาพให้น้ำหนักสูงสุดกับตำแหน่งอายุ' },
+  decide: { name: 'ตัดสินใจเรื่องใหญ่ / เซ็นสัญญา', w: [3, 3, 5, 4, 4, 2, 5, 1], why: 'การตัดสินใจใหญ่ให้น้ำหนักกับอำนาจ คำปรึกษา และรากฐาน (เดช มนตรี ศรี มูละ)' },
+  travel: { name: 'เดินทาง',           w: [4, 4, 3, 3, 2, 4, 3, 1], why: 'การเดินทางให้น้ำหนักกับผู้ช่วย สุขภาพ และความพยายาม (บริวาร อายุ อุตสาหะ)' }
+};
+
+function posOn(date, idx0, night) {
+  return ringPos(cycleIndex(date, night), idx0);
+}
+const KALA_CAP = 2.5; // ต่ำกว่าเกณฑ์ "พอไปได้" (2.6)
+const capKala = (date, night, s) => (ringPos(cycleIndex(date, night), birthIdx) === 7 ? Math.min(s, KALA_CAP) : s);
+
+function scoreOn(date, topic, otherIdx, night) {
+  const T = TOPICS[topic];
+  const mine = blend(date, T, topic, night, WEIGHTS[weightKey][1]);
+  if (otherIdx === null) return capKala(date, night, mine);
+  const theirs = T.w[posOn(date, otherIdx, night)];
+  // ความสัมพันธ์ระหว่างวันเกิดสองฝ่ายปรับคะแนนเล็กน้อย
+  const a = THAKSA[ringPos(otherIdx, birthIdx)].score;
+  const b = THAKSA[ringPos(birthIdx, otherIdx)].score;
+  const mod = ((a - 3) + (b - 3)) * 0.25;
+  return capKala(date, night, Math.min(5, Math.max(1, mine * 0.6 + theirs * 0.4 + mod)));
+}
+function verdictOf(x) {
+  if (x >= 4.2) return 'เหมาะมาก';
+  if (x >= 3.4) return 'เหมาะ';
+  if (x >= 2.6) return 'พอไปได้ แต่ควรระวัง';
+  return 'ควรรอวันอื่น';
+}
+const short = (d) => d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
+
+function probe() {
+  if (!$('birth').value) return;
+  const topic = $('qTopic').value;
+  const T = TOPICS[topic];
+  const date = $('qDate').value ? parseDate($('qDate').value) : new Date();
+  const night = $('qNight').checked;
+  let otherIdx = null, otherDate = null;
+  if ($('qOther').value) {
+    otherDate = parseDate($('qOther').value);
+    otherIdx = cycleIndex(otherDate, false);
+  }
+
+  const dayIdx = cycleIndex(date, night);
+  const pos = ringPos(dayIdx, birthIdx);
+  const slot = THAKSA[pos];
+  const multi = mineOn(date, T, night);
+  const mine = multi.total;
+  const total = scoreOn(date, topic, otherIdx, night);
+
+  const why = [];
+  why.push(`คุณเกิดวัน${CYCLE[birthIdx].name} ตำราทักษานับวันเกิดของคุณเป็นจุดเริ่ม (บริวาร) แล้วไล่ตามวงวันไปจนครบ 8 ตำแหน่ง`);
+  why.push(`วันที่เลือกคือวัน${CYCLE[dayIdx].name} ตรงกับตำแหน่ง<b>${slot.name}</b> ของคุณ ซึ่งหมายถึง${slot.meaning}`);
+  why.push(`${T.why} ตำแหน่ง${slot.name}จึงได้ <b>${T.w[pos]}/5</b> จากทักษาวันเกิด`);
+  why.push('รวมหลายศาสตร์ โดยนับวันที่เลือกเป็นตำแหน่งของแต่ละศาสตร์ แล้วถ่วงน้ำหนัก: ' + multi.parts.map((x) => `${x.r.k} → ${THAKSA[x.p].name} ${x.v}/5 (น้ำหนัก ${x.r.w})`).join(' · ') + ` ได้ <b>${mine.toFixed(1)}/5</b>`);
+  const tr = transitOn(date, topic);
+  why.push(`<b>ดาวจรจริง</b> ณ วันที่เลือก เทียบกับราศีจันทร์เกิดของคุณ (ราศี${ZOD[natalMoon]}): ` + tr.rows.map((x) => `${CYCLE[x.k].name.split(' ')[0]}จรราศี${ZOD[x.sign]} ภพ${x.house} ${x.good ? 'ส่งเสริม' : 'ไม่ส่งเสริม'}`).join(' · ') + ` ได้ <b>${tr.s.toFixed(1)}/5</b> `);
+  if (lagna) {
+    const ht = houseTransit(date, topic);
+    why.push(`<b>เรือนชะตากำเนิด</b>: ` + TOPIC_HOUSES[topic].map(houseInfo).join(' | '));
+    why.push(`ดาวจรในภพของหัวข้อนี้: ${ht.hits.map((x) => `${pname(x.k)}ในภพ${HOUSES[x.h - 1]} (${x.v > 0 ? '+1' : '−1'})`).join(' · ') || 'ไม่มี'} ได้ <b>${ht.s}/5</b>`);
+  }
+  why.push(`น้ำหนักชุด “${WEIGHTS[weightKey][0]}” (ศาสตร์วันเกิด : ดาวจร : เรือน = ${WEIGHTS[weightKey][1].join(' : ')}${lagna ? '' : ' โดยไม่มีเรือนเพราะไม่มีลัคนา'})`);
+  const vs = multi.parts.map((x) => x.v);
+  if (Math.max(...vs) - Math.min(...vs) >= 3) why.push('ศาสตร์ต่าง ๆ ให้ผลไม่ตรงกันมาก (ห่างกันตั้งแต่ 3 คะแนนขึ้นไป) ควรอ่านเป็นผลผสม ไม่ใช่ผลชี้ขาด');
+  if (otherIdx !== null) {
+    const a = ringPos(otherIdx, birthIdx);
+    const b = ringPos(birthIdx, otherIdx);
+    const theirPos = posOn(date, otherIdx, false);
+    why.push(`อีกฝ่ายเกิดวัน${CYCLE[otherIdx].name} อยู่ในตำแหน่ง<b>${THAKSA[a].name}</b> ของคุณ และคุณอยู่ในตำแหน่ง<b>${THAKSA[b].name}</b> ของเขา${(a === 7 || b === 7) ? ' (มีฝ่ายหนึ่งเป็นกาลกิณีของอีกฝ่าย ควรระวังเป็นพิเศษ)' : ''}`);
+    why.push(`วันที่เลือกเป็นตำแหน่ง<b>${THAKSA[theirPos].name}</b> ของเขา ได้ ${T.w[theirPos]}/5 ระบบถ่วงน้ำหนักฝ่ายคุณ 60% ฝ่ายเขา 40% แล้วปรับตามความสัมพันธ์ของวันเกิดทั้งสองฝ่าย`);
+  }
+  why.push(`รวมเป็น <b>${total.toFixed(1)}/5</b> จึงสรุปว่า <b>${verdictOf(total)}</b>${slot.score === 1 ? ' (วันนี้เป็นวันกาลกิณีของคุณ จึงถูกจำกัดคะแนนไว้ต่ำ)' : ''}`);
+
+  // สแกน 30 วัน
+  const days = [];
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + i);
+    days.push({ d, s: scoreOn(d, topic, otherIdx, i === 0 && night) });
+  }
+  const best = [...days].sort((x, y) => y.s - x.s || x.d - y.d).slice(0, 3);
+  const avoid = days.filter((x) => x.s < 2.6).slice(0, 4);
+
+  $('pVerdict').textContent = verdictOf(total);
+  $('pStars').textContent = stars(Math.floor(total + 0.4));
+  $('pBrief').textContent = `ได้ ${total.toFixed(1)} จาก 5` + (best[0].s >= 3.4 ? ` · วันแนะนำ ${short(best[0].d)}` : ' · 30 วันนี้ยังไม่มีวันที่เด่น');
+  $('pWhy').innerHTML = why.map((w) => `<li>${w}</li>`).join('');
+  $('pBest').innerHTML = best.map((x) => `<li>${short(x.d)} (${x.s.toFixed(1)})</li>`).join('');
+  $('pAvoid').innerHTML = avoid.length
+    ? avoid.map((x) => `<li>${short(x.d)}</li>`).join('')
+    : '<li>ไม่มีวันที่ต้องเลี่ยงเป็นพิเศษ</li>';
+  $('pNote').textContent = 'รวมทักษา เลขฐาน 7 ราศี ลัคนา (ถ้าใส่เวลาเกิด) และดาวจรจริง และเรือนชะตา (ถ้ามีลัคนา) ส่วนมหาทักษาแสดงแยก ไม่รวมในคะแนนรายวัน ใช้ประกอบการพิจารณา ไม่ใช่ตัวตัดสิน';
+  $('probeOut').hidden = false;
+}
+$('probe').addEventListener('click', probe);
+
+/* ============ เรือนชะตา (นับทั้งราศีจากลัคนา) ============ */
+const HOUSES = ['ตัวตน','การเงิน','เพื่อนและการติดต่อ','บ้านและครอบครัว','ลูกและความคิดสร้างสรรค์','อุปสรรคและโรคภัย','คู่ครองและหุ้นส่วน','การเปลี่ยนแปลงใหญ่','โชคและการเรียนรู้','การงาน','รายได้และความสำเร็จ','การสูญเสียและเรื่องซ่อนเร้น'];
+const TOPIC_HOUSES = { work: [10, 6], money: [2, 11], love: [7, 5], health: [1, 6], decide: [9, 10], travel: [3, 9] };
+const BENEFIC = [1, 3, 4, 6]; // จันทร์ พุธ พฤหัส ศุกร์
+const pname = (k) => CYCLE[k].name.split(' ')[0];
+let natal = null; // ราศีของดาวกำเนิด ตามดัชนี CYCLE
+const houseOf = (sign) => (sign - lagna.i + 12) % 12 + 1;
+
+function houseInfo(h) {
+  const sign = (lagna.i + h - 1) % 12, ruler = ZOD_RULER[sign];
+  const inside = natal.map((s, k) => (s === sign ? pname(k) : null)).filter(Boolean);
+  return `<b>ภพ${HOUSES[h - 1]}</b> ราศี${ZOD[sign]}: เจ้าเรือน${pname(ruler)} ไปอยู่ภพ${HOUSES[houseOf(natal[ruler]) - 1]} · ดาวในภพ: ${inside.join(' ') || 'ไม่มี'}`;
+}
+/* คะแนนดาวจรในเรือนของหัวข้อ: ศุภเคราะห์ +1 บาปเคราะห์ −1 (เกณฑ์อย่างง่าย) */
+function houseTransit(date, topic) {
+  const hits = [];
+  planetsSid(date, 12).forEach((lon, k) => {
+    const h = houseOf(Math.floor(lon / 30));
+    if (TOPIC_HOUSES[topic].includes(h)) hits.push({ k, h, v: BENEFIC.includes(k) ? 1 : -1 });
+  });
+  const sum = hits.reduce((a, x) => a + x.v, 0);
+  return { hits, s: Math.min(5, Math.max(1, 3 + sum)) };
+}
+function blend(date, T, topic, night, w) {
+  const parts = [[mineOn(date, T, night).total, w[0]], [transitOn(date, topic).s, w[1]]];
+  if (lagna) parts.push([houseTransit(date, topic).s, w[2]]);
+  return parts.reduce((a, p) => a + p[0] * p[1], 0) / parts.reduce((a, p) => a + p[1], 0);
+}
+const WEIGHTS = { base: ['ค่าปัจจุบัน', [2, 1, 1]], thaksa: ['เน้นทักษา', [3, 1, 0.5]], transit: ['เน้นดาวจร', [1, 3, 1]], house: ['เน้นเรือน', [1, 1, 3]] };
+let weightKey = 'base';
+
+/* ============ มหาทักษา: ดาวเสวยอายุและดาวแทรก (รอบละ 108 ปี) ============ */
+const AGE_YEARS = [6, 15, 8, 17, 19, 12, 21, 10]; // ตามดัชนี CYCLE
+const YEAR_MS = 365.2425 * 86400000;
+function periods(birth) {
+  const out = [];
+  let t = birth.getTime();
+  for (let n = 0; n < 16 && t < birth.getTime() + 120 * YEAR_MS; n++) {
+    const k = RING[(RING.indexOf(birthIdx) + n) % 8], end = t + AGE_YEARS[k] * YEAR_MS;
+    out.push({ k, start: t, end });
+    t = end;
+  }
+  return out;
+}
+function subPeriod(p, now) {
+  let t = p.start;
+  for (let n = 0; n < 8; n++) {
+    const k = RING[(RING.indexOf(p.k) + n) % 8];
+    const end = t + (p.end - p.start) * AGE_YEARS[k] / 108;
+    if (now < end || n === 7) return { k, start: t, end };
+    t = end;
+  }
+}
+const monthYear = (ms) => new Date(ms).toLocaleDateString('th-TH', { month: 'short', year: 'numeric' });
+const slotOf = (k) => THAKSA[ringPos(k, birthIdx)];
+
+function renderPro(birth, hour) {
+  natal = planetsSid(birth, hour).map((x) => Math.floor(x / 30));
+  const now = Date.now(), list = periods(birth);
+  const cur = list.find((p) => now < p.end) || list[list.length - 1], sub = subPeriod(cur, now);
+  $('age').innerHTML = `<p>ตอนนี้ดาว<b>${pname(cur.k)}</b>เสวยอายุ (${monthYear(cur.start)} – ${monthYear(cur.end)}) ตรงตำแหน่ง<b>${slotOf(cur.k).name}</b>: ${slotOf(cur.k).meaning}</p>` +
+    `<p>ดาว<b>${pname(sub.k)}</b>แทรก (${monthYear(sub.start)} – ${monthYear(sub.end)}) ตำแหน่ง${slotOf(sub.k).name}</p>` +
+    `<table><thead><tr><th>ดาว</th><th>ช่วง</th><th>ตำแหน่ง</th></tr></thead><tbody>${list.map((p) => `<tr class="${slotOf(p.k).score === 1 ? 'bad' : ''}"><td>${p === cur ? '▶ ' : ''}${pname(p.k)}</td><td>${monthYear(p.start)} – ${monthYear(p.end)}</td><td>${slotOf(p.k).name}</td></tr>`).join('')}</tbody></table>`;
+  if (!lagna) { $('houses').innerHTML = '<p class="sub">ใส่เวลาเกิดเพื่อดูเรือนชะตา</p>'; }
+  else {
+    const near = lagna.deg < 1.5 || lagna.deg > 28.5;
+    $('houses').innerHTML = (near ? '<p class="err">ลัคนาอยู่ใกล้รอยต่อราศี (ไม่เกิน 1.5°) เวลาเกิดหรืออายนางศ์ต่างกันเล็กน้อยอาจเปลี่ยนราศีได้ ควรเทียบกับโปรแกรมอื่น</p>' : '') +
+      [['งาน', 10], ['เงิน', 2], ['ลาภ', 11], ['รัก', 7]].map(([n, h]) => `<p>${n}: ${houseInfo(h)}</p>`).join('') +
+      '<ol class="why">' + HOUSES.map((h, i) => `<li>${h} (${ZOD[(lagna.i + i) % 12]}): ${natal.map((s, k) => (houseOf(s) === i + 1 ? pname(k) : null)).filter(Boolean).join(' ') || '–'}</li>`).join('') + '</ol>';
+  }
+  renderTest();
+}
+
+/* ============ ทดสอบน้ำหนักย้อนหลังกับเหตุการณ์จริง ============ */
+const evKey = () => 'events:' + $('birth').value;
+function loadEvents() { try { return JSON.parse(localStorage.getItem(evKey())) || []; } catch (e) { return []; } }
+function saveEvents(a) { try { localStorage.setItem(evKey(), JSON.stringify(a)); } catch (e) {} }
+function renderTest() {
+  const ev = loadEvents();
+  $('evList').innerHTML = ev.map((e) => `<li>${e.d} · ${TOPICS[e.topic].name} · ${e.good ? 'ดี' : 'ร้าย'}</li>`).join('');
+  if (!ev.length) { $('evOut').innerHTML = ''; return; }
+  $('evOut').innerHTML = Object.values(WEIGHTS).map(([name, w]) => {
+    const hit = ev.filter((e) => (capKala(parseDate(e.d), false, blend(parseDate(e.d), TOPICS[e.topic], e.topic, false, w)) >= 3) === e.good).length;
+    return `<p>${name}: ตรง ${hit}/${ev.length}</p>`;
+  }).join('') + (ev.length < 30 ? '<p class="sub">ตัวอย่างยังน้อยกว่า 30 เหตุการณ์ ความต่างระหว่างชุดอาจเป็นเรื่องบังเอิญ</p>' : '');
+}
+$('evAdd').addEventListener('click', () => {
+  if (!$('evDate').value) return;
+  saveEvents([...loadEvents(), { d: $('evDate').value, topic: $('evTopic').value, good: $('evGood').value === '1' }]);
+  renderTest();
+});
+$('evClear').addEventListener('click', () => { saveEvents([]); renderTest(); });
+$('weights').addEventListener('change', () => { weightKey = $('weights').value; });
+
+try {
+  const saved = localStorage.getItem('birth');
+  if (saved) {
+    const s = parseDate(saved);
+    $('bD').value = s.getDate();
+    $('bM').value = s.getMonth() + 1;
+    $('bY').value = s.getFullYear() + 543;
+    $('night').checked = !!localStorage.getItem('night');
+    $('birthTime').value = localStorage.getItem('btime') || '';
+    $('birthPlace').value = localStorage.getItem('bplace') || 'bkk';
+    calculate();
+  }
+} catch (e) {}
+
+</script>
+<script>
+'use strict';
+/* เส้นทางอาชีพ: ดวงเป็นจุดเริ่ม คำตอบของผู้ใช้มีน้ำหนักกว่า (แก้ข้อความได้ที่ PATHS / BY_DAY) */
+const PATHS = [
+  { name: 'สื่อสารและเจรจา', jobs: 'การตลาด งานขาย ครีเอเตอร์', try: 'ทำคลิปหรือโพสต์ขายของ 1 ชิ้น' },
+  { name: 'นำและจัดการ', jobs: 'หัวหน้าโครงการ เจ้าของกิจการ จัดอีเวนต์', try: 'อาสาเป็นคนประสานงานกิจกรรมเล็ก ๆ 1 งาน' },
+  { name: 'ดูแลและสอน', jobs: 'ครู พยาบาล ฝ่ายบุคคล', try: 'สอนหรือช่วยคนรู้จักในเรื่องที่ถนัด 1 ครั้ง' },
+  { name: 'สร้างสรรค์', jobs: 'ออกแบบ เขียน ถ่ายภาพ', try: 'ทำผลงานชิ้นเล็กให้เสร็จใน 1 สัปดาห์' },
+  { name: 'วิเคราะห์และจัดระบบ', jobs: 'บัญชี ข้อมูล ไอที', try: 'เรียนคอร์สสั้นด้านตารางคำนวณหรือเขียนโปรแกรม' },
+  { name: 'ลงมือทำและงานช่าง', jobs: 'ช่าง ทำอาหาร เกษตร', try: 'ลองทำของหรือซ่อมของจริง 1 อย่าง' }
+];
+/* ตามดัชนี CYCLE: อา จ อัง พุธ พฤ ราหู ศุกร์ เสาร์ (จับคู่จากลักษณะนิสัยประจำวัน) */
+const BY_DAY = [[1, 3], [2, 3], [5, 1], [0, 4], [2, 4], [3, 4], [3, 0], [5, 4]];
+const NOW_TIP = {
+  '': 'เลือกลองทีละอย่าง แล้วจดว่ารู้สึกอย่างไร',
+  employee: 'ลองในเวลาว่างหรือขอช่วยงานทีมอื่น ก่อนคิดเรื่องย้าย',
+  business: 'ลองเป็นบริการหรือสินค้าเสริมในร้านเดิม',
+  free: 'ลองรับงานเล็กแนวใหม่ 1 ชิ้น',
+  gov: 'ตรวจระเบียบเรื่องงานเสริมก่อนรับรายได้',
+  student: 'เข้าชมรมหรือฝึกงานสั้น ๆ ในแนวนั้น'
+};
+
+const picked = (q) => [...document.querySelectorAll(`input[name=${q}]:checked`)].map((x) => Number(x.value));
+
+function renderCareer() {
+  const like = picked('like'), help = picked('help'), no = picked('no');
+  const chart = BY_DAY[birthIdx];
+  const mine = PATHS.map((_, i) => ({ i, s: like.includes(i) + help.includes(i) - 2 * no.includes(i) }));
+  const answered = like.length || help.length;
+  // คะแนนคำตอบมาก่อน ดวงใช้ตัดสินเมื่อเท่ากัน
+  const rank = mine
+    .filter((x) => !no.includes(x.i) && (answered ? x.s > 0 : chart.includes(x.i)))
+    .sort((a, b) => b.s - a.s || chart.includes(b.i) - chart.includes(a.i))
+    .slice(0, 2).map((x) => x.i);
+  const names = (a) => a.map((i) => PATHS[i].name).join(', ') || 'ไม่มี';
+  let out;
+  if (!rank.length) out = '<p>ยังสรุปไม่ได้ ลองเลือกสิ่งที่ชอบ หรือลดข้อที่ไม่อยากทำ</p>';
+  else {
+    const top = PATHS[rank[0]];
+    out = `<p class="slot-name">${top.name}</p><p>ตัวอย่างอาชีพ: ${top.jobs}</p>` +
+      `<p><b>ลองก่อน:</b> ${top.try}</p><p class="sub">${NOW_TIP[$('cNow').value]}</p>` +
+      (rank[1] === undefined ? '' : `<p>ทางสำรอง: ${PATHS[rank[1]].name}</p>`);
+  }
+  $('cSum').innerHTML = out + (answered ? '' : '<p class="sub">ตอนนี้อิงดวงอย่างเดียว ตอบคำถามด้านล่างเพื่อให้ตรงกับตัวคุณ</p>');
+  $('cWhy').innerHTML = `<p>ดวงเสนอ: ${names(chart)}</p>` + (answered
+    ? `<p>ตรงกับคำตอบคุณ: ${names(chart.filter((i) => mine[i].s > 0))}</p><p>คุณเลือกเอง นอกเหนือจากดวง: ${names(mine.filter((x) => x.s > 0 && !chart.includes(x.i)).map((x) => x.i))}</p>`
+    : '');
+}
+
+for (const [q, labels] of Object.entries({
+  like: ['พูดคุย โน้มน้าว', 'วางแผน สั่งการ', 'ฟังและช่วยคน', 'คิดและทำของใหม่', 'แก้โจทย์ จัดข้อมูล', 'ใช้มือทำของ'],
+  help: ['พูดแทน ติดต่อให้', 'จัดงาน คุมทีม', 'ให้คำปรึกษา สอน', 'ออกแบบ คิดไอเดีย', 'ตรวจตัวเลข แก้คอม', 'ซ่อมของ ทำอาหาร'],
+  no: ['ต้องคุยกับคนแปลกหน้า', 'ต้องรับผิดชอบลูกทีม', 'ต้องดูแลอารมณ์คน', 'ต้องคิดใหม่ตลอด', 'ต้องอยู่กับตัวเลข', 'ต้องใช้แรง']
+})) $(q).innerHTML = labels.map((t, i) => `<label><input type="checkbox" name="${q}" value="${i}"> ${t}</label>`).join('');
+
+try {
+  const s = JSON.parse(localStorage.getItem('career'));
+  if (s) {
+    $('cNow').value = s.now;
+    for (const q of ['like', 'help', 'no']) document.querySelectorAll(`input[name=${q}]`).forEach((x) => { x.checked = s[q].includes(Number(x.value)); });
+  }
+} catch (e) {}
+$('career').addEventListener('change', () => {
+  renderCareer();
+  try { localStorage.setItem('career', JSON.stringify({ now: $('cNow').value, like: picked('like'), help: picked('help'), no: picked('no') })); } catch (e) {}
+});
+renderCareer();
+
+</script>
+<script>
+'use strict';
+/* เก่ง-รวย: อ่านจากสัดส่วนบทบาทธาตุในปาจื้อ */
+const R_SKILL = [
+  ['สู้งานและสร้างพวก', 'ทำงานร่วมกับคนได้ ยืนด้วยตัวเอง', 'ชวนคนที่เก่งคนละด้านมาทำงานด้วย และตกลงส่วนแบ่งเป็นลายลักษณ์อักษร'],
+  ['คิดและแสดงออก', 'สร้างผลงาน อธิบาย สอน ขาย', 'ปล่อยผลงานสัปดาห์ละ 1 ชิ้น แล้วเก็บไว้เป็นพอร์ต'],
+  ['จัดการและมองโอกาส', 'คุมงบ ต่อรอง เห็นช่องทางรายได้', 'จดรายรับรายจ่าย และทดลองขายของหรือบริการเล็ก ๆ 1 อย่าง'],
+  ['รับผิดชอบและมีวินัย', 'ทำตามระบบ คุมคุณภาพ ส่งงานตรงเวลา', 'รับงานที่มีเป้าชัด และสอบใบรับรองในสายของตัวเอง'],
+  ['เรียนรู้และวิเคราะห์', 'ค้นคว้า เข้าใจเรื่องยาก ให้คำปรึกษา', 'เรียนเรื่องเดียวให้ลึก 3 เดือน แล้วนำไปใช้กับงานจริง']
+];
+/* คลังทรัพย์: กิ่งดินที่เก็บธาตุโชคลาภ เรียง ไม้ ไฟ ดิน ทอง น้ำ (ธาตุดินมีหลายสำนัก จึงไม่นับ) */
+const R_VAULT = [7, 10, null, 1, 4];
+
+/* เรียงตามธาตุ ไม้ ไฟ ดิน ทอง น้ำ: จุดแข็ง ควรฝึก ลงมือทำ */
+const R_GROW = [
+  ['ใฝ่เติบโต มีน้ำใจ', 'ความยืดหยุ่น', 'อ่านวันละ 20 นาที และถามความเห็นต่างจากคุณ'],
+  ['กระตือรือร้น กล้าแสดงออก', 'ใจเย็น และทำให้จบ', 'หยุดคิดก่อนตอบ และปิดงานทีละชิ้น'],
+  ['หนักแน่น เชื่อใจได้', 'กล้าเปลี่ยน', 'ลองสิ่งใหม่เดือนละ 1 อย่าง'],
+  ['มีระเบียบ เด็ดขาด', 'ผ่อนปรน', 'ฟังให้จบ และยอมให้งานรอบแรกไม่สมบูรณ์'],
+  ['ปรับตัวเก่ง ช่างคิด', 'การตัดสินใจ', 'กำหนดเส้นตายให้ตัวเอง และจดเป้าหมายข้อเดียว']
+];
+function renderRich(birth, tm) {
+  const b = bazi(birth, tm), a = baziAnalyze(b), m = b.master;
+  const pct = [0, 1, 2, 3, 4].map((r) => Math.round(a.score[(m + r) % 5] / a.total * 100));
+  const order = [0, 1, 2, 3, 4].sort((x, y) => pct[y] - pct[x]);
+  const wealth = (m + 2) % 5, w = pct[2], out = pct[1];
+  let money;
+  if (w >= 25 && !a.strong) money = ['โอกาสเงินเยอะ แต่แรงรับน้อย', 'เลือกทำทีละอย่าง กันเงินสำรองก่อน และอย่าค้ำประกันหรือกู้มาลงทุน'];
+  else if (w >= 15 && a.strong) money = ['มีแรงพอจะคว้าและดูแลเงิน', 'ตั้งเป้ารายได้เสริม แล้วลงทุนเป็นงวดในสิ่งที่เข้าใจ'];
+  else if (out >= 20) money = ['เงินมาจากฝีมือและผลงาน', 'เพิ่มรายได้ด้วยการทำผลงานให้คนเห็นและตั้งราคาให้สมกับงาน'];
+  else if (w < 10) money = ['ช่องทางเงินไม่เด่นในพื้นดวง ต้องสร้างเอง', 'ใช้ระบบช่วย เช่น หักออมอัตโนมัติ และเพิ่มทักษะที่ขายได้'];
+  else money = ['เงินมาแบบค่อยเป็นค่อยไป', 'รักษารายได้หลักให้มั่นคง แล้วค่อยเพิ่มช่องทางที่สอง'];
+  const vault = R_VAULT[wealth];
+  const hasVault = vault !== null && b.pillars.some((p) => p[2] === vault);
+  let years = '<p class="sub">เลือกเพศกำเนิดในฟอร์มเพื่อดูช่วงอายุที่ธาตุเงินเข้า</p>';
+  if ($('gender').value) {
+    const list = baziLuck(birth, tm, b, $('gender').value === 'm').list.filter((x) =>
+      Math.floor(x.stem / 2) === wealth || BZ_BRANCH_EL[x.branch] === wealth);
+    years = list.length
+      ? '<ul>' + list.map((x) => `<li><b>อายุ ${Math.floor(x.age)}–${Math.floor(x.age) + 9}:</b> ${baziRate(x.stem, x.branch, a, b)}</li>`).join('') + '</ul>'
+      : '<p>ไม่มีช่วง 10 ปีที่ธาตุเงินเด่นชัดใน 8 ช่วงแรก ให้เน้นฝีมือและการออม</p>';
+  }
+  const d = R_GROW[m];
+  $('rich').innerHTML = `<h2>พัฒนาตัวเองตามธาตุ${CN_ELEMENTS[m][0]}ของคุณ</h2>
+    <div class="brief"><p><b>จุดแข็ง:</b> ${d[0]}</p><p><b>ควรฝึก:</b> ${d[1]}</p><p><b>ลงมือทำ:</b> ${d[2]}</p></div>
+    <h2>คุณเก่งอะไร</h2>` +
+    order.slice(0, 2).map((r, i) => `<div class="brief"><p><b>${i ? 'รองลงมา' : 'เด่นสุด'}: ${R_SKILL[r][0]}</b> (${pct[r]}%)</p><p>${R_SKILL[r][1]}</p><p>ฝึก: ${R_SKILL[r][2]}</p></div>`).join('') +
+    `<h2>เรื่องความรวย</h2><div class="brief"><p><b>${money[0]}</b></p><p>${money[1]}</p></div>
+    <p>ธาตุเงินของคุณคือ<b>ธาตุ${CN_ELEMENTS[wealth][0]}</b> มีกำลัง ${w}% · ผลงาน ${out}%${hasVault ? ' · มีคลังทรัพย์ในดวง ตำราว่าเก็บเงินได้' : ''}</p>
+    <h2>ช่วงอายุที่ธาตุเงินเข้า</h2>${years}
+    <h2>ทำยังไงให้ชีวิตดีขึ้น</h2>
+    <ol class="why"><li><b>สัปดาห์นี้:</b> จดรายจ่ายทุกวัน และเขียนหนี้ทั้งหมดพร้อมดอกเบี้ย</li>
+    <li><b>เดือนนี้:</b> ${R_SKILL[order[0]][2]}</li>
+    <li><b>3 เดือน:</b> จ่ายหนี้ดอกเบี้ยสูงก่อน และเริ่มเงินสำรอง</li>
+    <li><b>1 ปี:</b> มีเงินสำรอง 3–6 เดือน และรายได้ทางที่สองที่ทดลองแล้ว</li>
+    <li><b>ทุกวัน:</b> นอนให้พอ ขยับร่างกาย และเสริมธาตุ${a.good.map((e) => CN_ELEMENTS[e][0]).join('/')}: ${a.good.map((e) => BZ_BOOST[e][2]).join(', ')}</li></ol>
+    <p class="sub">เปอร์เซ็นต์คือสัดส่วนธาตุในดวง ไม่ใช่โอกาสรวย ดวงบอกแนวโน้มตามความเชื่อ ผลจริงมาจากการลงมือ</p>`;
+}
+
+/* ฮวงจุ้ยแปดเรือน (เลขกว้า) และดาวเหินรายปี ทิศเรียง: เหนือ ตอ.เฉียงเหนือ ตะวันออก ตอ.เฉียงใต้ ใต้ ตต.เฉียงใต้ ตะวันตก ตต.เฉียงเหนือ */
+const DIRS = ['เหนือ', 'ตะวันออกเฉียงเหนือ', 'ตะวันออก', 'ตะวันออกเฉียงใต้', 'ใต้', 'ตะวันตกเฉียงใต้', 'ตะวันตก', 'ตะวันตกเฉียงเหนือ'];
+/* ลำดับค่า: เซิงชี่ เทียนอี เหยียนเหนียน ฝูเว่ย ฮั่วไฮ่ อู่กุ่ย ลิ่วซา เจวี๋ยมิ่ง */
+const KUA = {
+  1: [3, 2, 4, 0, 6, 1, 7, 5], 2: [1, 6, 7, 5, 2, 3, 4, 0], 3: [4, 0, 3, 2, 5, 7, 1, 6], 4: [0, 4, 2, 3, 7, 5, 6, 1],
+  6: [6, 1, 5, 7, 3, 2, 0, 4], 7: [7, 5, 1, 6, 0, 4, 3, 2], 8: [5, 7, 6, 1, 4, 0, 2, 3], 9: [2, 3, 0, 4, 1, 6, 5, 7]
+};
+const KUA_USE = [['ความเจริญ เงิน', 'หันหน้าโต๊ะทำงาน'], ['สุขภาพ', 'หันหัวเตียง'], ['ความสัมพันธ์', 'มุมนั่งคุยหรือกินข้าว'], ['ความสงบ', 'มุมอ่านหนังสือ'],
+  ['ติดขัดเล็กน้อย', 'ที่เก็บของ'], ['ทะเลาะ เสียของ', 'ที่เก็บของ'], ['เรื่องวุ่นวาย', 'ห้องน้ำหรือที่เก็บของ'], ['หนักสุด', 'เลี่ยงหันหน้าหรือหันหัวนอน']];
+const digit = (n) => (n - 1) % 9 + 1;
+const kuaOf = (year, male) => {
+  const d = digit(year), k = (male ? (11 - d) : (d + 4)) % 9 || 9;
+  return k === 5 ? (male ? 2 : 8) : k;
+};
+/* ดาวเหิน: ระยะจากดาวกลาง ตามลำดับ DIRS */
+const FLY = [5, 3, 7, 8, 4, 6, 2, 1];
+function yearStars(year) {
+  const c = (11 - digit(year)) % 9 || 9;
+  const at = (star) => (star === c ? 'กลางบ้าน' : DIRS[FLY.indexOf((star - c + 9) % 9)]);
+  return { bad5: at(5), bad2: at(2), good8: at(8), good9: at(9) };
+}
+
+function renderFs(birth, tm) {
+  let html = '';
+  if (!$('gender').value) html = '<p class="brief">เลือกเพศกำเนิดในฟอร์มด้านบน จึงจะคำนวณเลขกว้าและทิศส่วนตัวได้</p>';
+  else {
+    const kua = kuaOf(bazi(birth, tm).year, $('gender').value === 'm'), t = KUA[kua];
+    const cell = (i) => {
+      const k = t.indexOf(i);
+      return `<div class="${k > 3 ? 'no' : ''}"><span>${DIRS[i].replace('ตะวันออกเฉียง', 'ออกเฉียง').replace('ตะวันตกเฉียง', 'ตกเฉียง')}</span><b>${k < 4 ? 'ดี' : 'เลี่ยง'}</b><span>${KUA_USE[k][0]}</span></div>`;
+    };
+    const grid = [7, 0, 1, 6, null, 2, 5, 4, 3].map((i) => (i === null ? `<div><b>กว้า ${kua}</b></div>` : cell(i))).join('');
+    const door = $('door').value;
+    html = `<p>เลขกว้าของคุณคือ <b>${kua}</b> (กลุ่มทิศ${[1, 3, 4, 9].includes(kua) ? 'ตะวันออก' : 'ตะวันตก'})</p>
+      <div class="fs-grid">${grid}</div><p class="sub">ด้านบนของผังคือทิศเหนือ</p>
+      <ul>${t.slice(0, 4).map((d, k) => `<li><b>${DIRS[d]}</b> (${KUA_USE[k][0]}): ${KUA_USE[k][1]}</li>`).join('')}</ul>
+      <p>หันหน้าหรือหันหัวนอนไป<b>${DIRS[t[7]]}</b> ควรเลี่ยงที่สุด</p>` +
+      (door === '' ? '' : `<p class="brief">ประตูบ้านทิศ${DIRS[door]} ${t.indexOf(Number(door)) < 4 ? 'เป็นทิศดีของคุณ' : 'ไม่ใช่ทิศดีของคุณ ไม่ต้องรื้อประตู ให้จัดโต๊ะและเตียงไปทิศดีแทน'}</p>`);
+  }
+  const now = bazi(new Date(), '').year;
+  html += '<h2>ดาวประจำปี</h2>' + [now, now + 1].map((y) => {
+    const s = yearStars(y);
+    return `<p><b>ปี ${y + 543}</b> (ราว 4 ก.พ. ${y + 543} – 3 ก.พ. ${y + 544})<br>ดาวเสริมโชค: ${s.good9}, ${s.good8}<br>ควรอยู่นิ่ง ไม่ทุบหรือตอก: ${s.bad5} (ดาว 5), ${s.bad2} (ดาว 2)</p>`;
+  }).join('');
+  html += `<h2>จัดบ้านเรื่องเงินและงาน</h2><ul>
+    <li>ทางเข้าบ้านสว่าง โล่ง ประตูเปิดได้สุด</li>
+    <li>โต๊ะทำงานมีผนังทึบด้านหลัง มองเห็นประตูแต่ไม่ตรงกับประตู</li>
+    <li>เตียงมีหัวเตียงชิดผนัง ปลายเท้าไม่ชี้ตรงประตู</li>
+    <li>ซ่อมก๊อกรั่ว ทิ้งของเสีย เก็บกระเป๋าเงินและเอกสารเป็นที่</li></ul>
+    <p class="sub">ฮวงจุ้ยมีหลายสำนัก ที่นี่ใช้ระบบแปดเรือนและดาวเหินรายปี ทิศอาจต่างจากสีและทิศเสริมธาตุในปาจื้อ ให้ใช้ผังนี้กับการวางเฟอร์นิเจอร์ ไม่จำเป็นต้องซื้อของเสริมดวง</p>`;
+  $('fs').innerHTML = html;
+}
+
+function renderExtraTabs() {
+  if (!$('birth').value) return;
+  const birth = parseDate($('birth').value), tm = $('birthTime').value;
+  renderRich(birth, tm);
+  renderFs(birth, tm);
+}
+$('door').innerHTML = '<option value="">ไม่ระบุ</option>' + DIRS.map((d, i) => `<option value="${i}">${d}</option>`).join('');
+try { $('door').value = localStorage.getItem('door') || ''; } catch (e) {}
+$('door').addEventListener('change', () => { try { localStorage.setItem('door', $('door').value); } catch (e) {} renderExtraTabs(); });
+if (!$('result').hidden) renderExtraTabs();
+
+/* ============ เข็มทิศ ============ */
+let heading = null, cpOn = false;
+const myKua = () => ($('birth').value && $('gender').value ? kuaOf(bazi(parseDate($('birth').value), $('birthTime').value).year, $('gender').value === 'm') : null);
+function drawCompass() {
+  const h = heading === null ? 0 : heading, kua = myKua();
+  const short = ['น', 'ตอ.น', 'ตอ', 'ตอ.ต้', 'ต้', 'ตต.ต้', 'ตต', 'ตต.น'];
+  let g = `<g transform="rotate(${-h} 100 110)"><circle cx="100" cy="110" r="92" fill="none" stroke="#d6b25e"/>`;
+  short.forEach((t, i) => {
+    const good = kua && KUA[kua].indexOf(i) < 4;
+    const fill = !kua ? '#f2e8d2' : good ? '#d6b25e' : '#ff9d8a';
+    g += `<g transform="rotate(${i * 45} 100 110)"><text x="100" y="38" text-anchor="middle" font-size="${i % 2 ? 11 : 16}" font-weight="700" fill="${fill}">${t}</text></g>`;
+  });
+  $('cpSvg').innerHTML = g + '</g><path d="M100 2 L92 16 L108 16Z" fill="#b8371f" stroke="#d6b25e"/><circle cx="100" cy="110" r="4" fill="#d6b25e"/>';
+  if (heading === null) return;
+  const i = Math.round(h / 45) % 8, k = kua ? KUA[kua].indexOf(i) : -1;
+  $('cpOut').textContent = `${Math.round(h) % 360}° ${DIRS[i]}` + (kua ? ` · ${k < 4 ? 'ดี' : 'เลี่ยง'} (${KUA_USE[k][0]})` : '');
+}
+function onTurn(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+  else if (e.absolute && e.alpha !== null) h = 360 - e.alpha;
+  if (h === null) return;
+  heading = (h + ((screen.orientation && screen.orientation.angle) || 0) + 360) % 360;
+  $('cpDoor').disabled = false;
+  drawCompass();
+}
+const cpFail = () => { $('cpMsg').textContent = 'อ่านเข็มทิศไม่ได้ ลองเปิดไฟล์ด้วย Chrome หรือ Safari ผ่านลิงก์ https และอนุญาตเซนเซอร์ หรือใช้แอปเข็มทิศในมือถือแล้วเลือกทิศประตูเอง'; };
+$('cpStart').addEventListener('click', async () => {
+  try {
+    const D = window.DeviceOrientationEvent;
+    if (!D || (D.requestPermission && (await D.requestPermission()) !== 'granted')) return cpFail();
+    if (!cpOn) {
+      cpOn = true;
+      window.addEventListener('deviceorientationabsolute', onTurn);
+      window.addEventListener('deviceorientation', onTurn);
+    }
+    setTimeout(() => { if (heading === null) cpFail(); }, 2500);
+  } catch (e) { cpFail(); }
+});
+$('cpDoor').addEventListener('click', () => {
+  $('door').value = String(Math.round(heading / 45) % 8);
+  $('door').dispatchEvent(new Event('change'));
+  $('cpMsg').textContent = 'บันทึกทิศประตู: ' + DIRS[$('door').value];
+});
+['gender', 'bD', 'bM', 'bY'].forEach((id) => $(id).addEventListener('change', drawCompass));
+$('go').addEventListener('click', drawCompass);
+drawCompass();
+</script>
+</body>
+</html>
