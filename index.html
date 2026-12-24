@@ -183,6 +183,7 @@ legend{font-weight:600;color:var(--gold);padding:0}
       <button type="button" data-go="rich">เก่ง-รวย</button>
       <button type="button" data-go="fs">ฮวงจุ้ย</button>
       <button type="button" data-go="pair">ดวงคู่</button>
+      <button type="button" data-go="west">ตะวันตก</button>
     </nav>
     <div class="panel" data-tab="sum" id="allSum"></div>
     <div class="panel" data-tab="natal" id="chart"></div>
@@ -317,6 +318,7 @@ legend{font-weight:600;color:var(--gold);padding:0}
       <div id="pOut" aria-live="polite"></div>
       <p class="sub">วันเกิดอีกฝ่ายไม่ถูกบันทึก ดวงบอกเพียงแนวโน้มตามความเชื่อ ให้ดูการกระทำจริงเป็นหลัก</p>
     </section>
+    <div class="panel" data-tab="west" id="west"></div>
     <section class="panel" id="career" data-tab="career">
       <h2>เส้นทางอาชีพ</h2>
       <div class="brief" id="cSum" aria-live="polite"></div>
@@ -1583,6 +1585,106 @@ function renderPair() {
 ['pRel', 'pDate', 'pTime', 'pNight', 'bD', 'bM', 'bY', 'night', 'birthTime'].forEach((id) => $(id).addEventListener('change', renderPair));
 $('go').addEventListener('click', renderPair);
 renderPair();
+</script>
+<script>
+'use strict';
+/* โหราศาสตร์ตะวันตก: จักรราศีสายนะ (tropical) เรือนแบบ Placidus เวลาไทย UTC+7 */
+ELS[8] = [[74.0005, 1.3978e-5], [0.7733, 1.9e-8], [96.6612, 3.0565e-5], [19.18171, -1.55e-8], [0.047318, 7.45e-9], [142.5905, 0.011725806]];
+ELS[9] = [[131.7806, 3.0173e-5], [1.77, -2.55e-7], [272.8461, -6.027e-6], [30.05826, 3.313e-8], [0.008606, 2.15e-9], [260.2471, 0.005995147]];
+/* ชื่อ สัญลักษณ์ เรื่อง */
+const W_PL = [['อาทิตย์', '☉', 'ตัวตน'], ['จันทร์', '☽', 'อารมณ์'], ['พุธ', '☿', 'ความคิดและคำพูด'], ['ศุกร์', '♀', 'ความรักและรสนิยม'], ['อังคาร', '♂', 'แรงขับ'], ['พฤหัสบดี', '♃', 'โอกาสและการเติบโต'], ['เสาร์', '♄', 'วินัยและบทเรียน'], ['ยูเรนัส', '♅', 'การเปลี่ยนแปลง'], ['เนปจูน', '♆', 'จินตนาการ'], ['พลูโต', '♇', 'พลังพลิกชีวิต'], ['ราหู (โหนดเหนือ)', '☊', 'ทิศทางที่ควรเติบโต']];
+const W_SIGN = ['กล้าเริ่ม ตรง เร็ว', 'มั่นคง อดทน รักความสบาย', 'ช่างคิด ช่างถาม สื่อสารเก่ง', 'อ่อนไหว ห่วงใย รักบ้าน', 'มั่นใจ ใจกว้าง ชอบแสดงออก', 'ละเอียด เป็นระบบ ชอบแก้ปัญหา', 'รักสมดุล เจรจาเก่ง', 'ลึกซึ้ง จริงจัง มุ่งมั่น', 'รักอิสระ ชอบเรียนรู้และเดินทาง', 'รับผิดชอบ สุขุม วางแผนยาว', 'คิดต่าง รักอิสระ ใส่ใจส่วนรวม', 'จินตนาการสูง เห็นใจคน'];
+/* มุมดาว: องศา ระยะคลาด ชื่อ สี คำอธิบาย */
+const W_ASP = [[0, 8, 'กุม', '#d6b25e', 'รวมพลังกัน'], [60, 5, 'โยค', '#6fa8ff', 'ส่งเสริมเมื่อลงมือใช้'], [90, 7, 'ฉาก', '#ff7b6b', 'ขัดกัน ต้องฝึกจัดการ'], [120, 7, 'ตรีโกณ', '#6fa8ff', 'ไหลลื่น เป็นพรสวรรค์'], [180, 8, 'เล็ง', '#ff7b6b', 'ดึงกันสองทาง ต้องหาสมดุล']];
+
+function wPlanets(jd) {
+  const d = jd - 2451543.5, t = (jd - 2451545) / 36525;
+  const g = rev(356.047 + 0.9856002585 * d), ay = 23.857 + 0.013969 * (t * 100);
+  const local = new Date((jd - 2440587.5) * 86400000 + 7 * 3600000);
+  const day = new Date(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+  const sid = planetsSid(day, local.getUTCHours() + local.getUTCMinutes() / 60);
+  const T = sid.map((x) => rev(x + ay)), rs = 1.00014 - 0.01671 * cosD(g);
+  const xs = rs * cosD(T[0]), ys = rs * sinD(T[0]);
+  const geo = (x, y) => rev(Math.atan2(y + ys, x + xs) / rad);
+  const out = [8, 9].map((k) => { const h = helio(k, d); return geo(h[0], h[1]); });
+  const S = 50.03 + 0.033459652 * d, P = 238.95 + 0.003968789 * d;
+  const sp = (n) => sinD(n * P), cp = (n) => cosD(n * P);
+  const lon = 238.9508 + 0.00400703 * d + 3.82394e-5 * d - 19.799 * sp(1) + 19.848 * cp(1) + 0.897 * sp(2) - 4.956 * cp(2) + 0.61 * sp(3) + 1.211 * cp(3) - 0.341 * sp(4) - 0.19 * cp(4) + 0.128 * sp(5) - 0.034 * cp(5) - 0.038 * sp(6) + 0.031 * cp(6) + 0.02 * sinD(S - P) - 0.01 * cosD(S - P);
+  const r = 40.72 + 6.68 * sp(1) + 6.9 * cp(1) - 1.18 * sp(2) - 0.03 * cp(2) + 0.15 * sp(3) - 0.14 * cp(3);
+  const lat = -3.9082 - 5.453 * sp(1) - 14.975 * cp(1) + 3.527 * sp(2) + 1.673 * cp(2);
+  const pluto = geo(r * cosD(lon) * cosD(lat), r * sinD(lon) * cosD(lat));
+  /* อา จ พุธ ศุกร์ อังคาร พฤหัส เสาร์ ยูเรนัส เนปจูน พลูโต ราหู */
+  return [T[0], T[1], T[3], T[6], T[2], T[4], T[7], out[0], out[1], pluto, T[5]];
+}
+function wAngles(jd, lat, lon) {
+  const t = (jd - 2451545) / 36525, eps = 23.4392911 - 0.0130042 * t;
+  const ramc = rev(280.46061837 + 360.98564736629 * (jd - 2451545) + lon);
+  const ecl = (ra) => rev(Math.atan2(sinD(ra), cosD(ra) * cosD(eps)) / rad);
+  const asc = rev(Math.atan2(cosD(ramc), -(sinD(ramc) * cosD(eps) + Math.tan(lat * rad) * sinD(eps))) / rad);
+  const cusp = (f, night) => {
+    let ra = ramc + (night ? 180 - f * 90 : f * 90);
+    for (let i = 0; i < 20; i++) {
+      const dec = Math.atan(Math.tan(eps * rad) * sinD(ra));
+      const ad = Math.asin(Math.tan(lat * rad) * Math.tan(dec)) / rad;
+      ra = night ? ramc + 180 - f * (90 - ad) : ramc + f * (90 + ad);
+    }
+    return ecl(ra);
+  };
+  const mc = ecl(ramc), c11 = cusp(1 / 3), c12 = cusp(2 / 3), c2 = cusp(2 / 3, true), c3 = cusp(1 / 3, true);
+  const o = (x) => rev(x + 180);
+  return { asc, mc, cusps: [asc, c2, c3, o(mc), o(c11), o(c12), o(asc), o(c2), o(c3), mc, c11, c12] };
+}
+const wHouse = (x, cusps) => cusps.findIndex((c, i) => rev(x - c) < rev(cusps[(i + 1) % 12] - c)) + 1;
+const wPos = (x) => `ราศี${ZOD[Math.floor(x / 30)]} ${Math.floor(x % 30)}°${String(Math.floor((x % 1) * 60)).padStart(2, '0')}′`;
+
+function wWheel(P, A, asp) {
+  const base = A ? A.asc : 0;
+  const xy = (lon, r) => { const a = (180 + lon - base) * rad; return [(160 + r * Math.cos(a)).toFixed(1), (160 - r * Math.sin(a)).toFixed(1)]; };
+  const line = (a, b, color, w) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${color}" stroke-width="${w}"/>`;
+  const text = (p, v, size) => `<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="central" font-size="${size}" fill="#f2e8d2">${v}</text>`;
+  let g = [155, 132, 75].map((r) => `<circle cx="160" cy="160" r="${r}" fill="none" stroke="#8f7536"/>`).join('');
+  SIGNS_W.forEach((v, i) => { g += line(xy(i * 30, 132), xy(i * 30, 155), '#8f7536', 1) + text(xy(i * 30 + 15, 143.5), v + '\uFE0E', 14); });
+  if (A) A.cusps.forEach((c, i) => { g += line(xy(c, 75), xy(c, 132), '#8f7536', i % 3 ? 0.6 : 2) + text(xy(c + rev(A.cusps[(i + 1) % 12] - c) / 2, 84), i + 1, 9); });
+  asp.forEach((x) => { if (x.k[0]) g += line(xy(P[x.i], 75), xy(P[x.j], 75), x.k[3], 0.9); });
+  /* ขยับดาวที่อยู่ชิดกันไม่ให้ทับ */
+  const order = P.map((x, i) => [rev(x - base), i]).sort((a, b) => a[0] - b[0]);
+  let last = -99, ring = 0;
+  order.forEach(([v, i]) => {
+    ring = v - last < 9 ? (ring + 1) % 3 : 0; last = v;
+    g += text(xy(P[i], 119 - ring * 13), W_PL[i][1] + '\uFE0E', 13);
+  });
+  return `<svg viewBox="0 0 320 320" style="width:100%;max-width:440px;display:block;margin:auto" role="img" aria-label="ผังดวงตะวันตก">${g}</svg>`;
+}
+const SIGNS_W = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
+
+function renderWest() {
+  if (!$('birth').value) return;
+  const date = parseDate($('birth').value), tm = $('birthTime').value;
+  const [h, mi] = tm ? tm.split(':').map(Number) : [12, 0];
+  const jd = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), h - 7, mi) / 86400000 + 2440587.5;
+  const [, lat, lon] = PLACES[$('birthPlace').value];
+  const P = wPlanets(jd), next = wPlanets(jd + 0.5), A = tm ? wAngles(jd, lat, lon) : null;
+  const retro = P.map((x, i) => i > 1 && i < 10 && rev(next[i] - x) > 180);
+  const asp = [];
+  for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) {
+    if (i >= 7 && j >= 7) continue; // ดาวชั้นนอกด้วยกันเป็นมุมของคนรุ่นเดียวกัน
+    const diff = Math.abs(rev(P[i] - P[j] + 180) - 180);
+    const k = W_ASP.find((a) => Math.abs(diff - a[0]) <= a[1]);
+    if (k) asp.push({ i, j, k, orb: Math.abs(diff - k[0]) });
+  }
+  asp.sort((a, b) => a.orb - b.orb);
+  const row = (name, x, about, house, r) => `<p><b>${name}</b> ${wPos(x)}${r ? ' (พักร์)' : ''}${house ? ` · เรือน ${house}` : ''}<br>${about}: ${W_SIGN[Math.floor(x / 30)]}${house ? `<br><span class="sub">แสดงออกในเรื่อง${HOUSES[house - 1]}</span>` : ''}</p>`;
+  $('west').innerHTML = `<h2>ดวงแบบตะวันตก</h2><p class="sub">จักรราศีแบบสายนะ เรือน Placidus ราศีจะต่างจากแบบไทยในแท็บอื่น</p>` +
+    wWheel(P, A, asp) +
+    (A ? row('ลัคนา (ASC)', A.asc, 'บุคลิกที่คนเห็น', 0) + row('กลางฟ้า (MC)', A.mc, 'เป้าหมายการงาน', 0)
+      : '<p class="brief">ใส่เวลาเกิดเพื่อดูลัคนาและเรือน ตอนนี้คำนวณดาวที่เวลาเที่ยง ตำแหน่งจันทร์อาจคลาดหลายองศา</p>') +
+    W_PL.map((p, i) => row(`${p[1]}\uFE0E ${p[0]}`, P[i], p[2], A ? wHouse(P[i], A.cusps) : 0, retro[i])).join('') +
+    '<h2>มุมดาวสำคัญ</h2><ul>' + asp.slice(0, 10).map((x) => `<li><b>${W_PL[x.i][0]} ${x.k[2]} ${W_PL[x.j][0]}</b> (คลาด ${x.orb.toFixed(1)}°): ${W_PL[x.i][2]}กับ${W_PL[x.j][2]} ${x.k[4]}</li>`).join('') +
+    '</ul><p class="sub">คำนวณโดยประมาณ คิดเวลาเกิดเป็นเวลาไทย ใช้พิกัดตัวจังหวัด</p>';
+}
+['bD', 'bM', 'bY', 'birthTime', 'birthPlace'].forEach((id) => $(id).addEventListener('change', renderWest));
+$('go').addEventListener('click', renderWest);
+renderWest();
 </script>
 </body>
 </html>
